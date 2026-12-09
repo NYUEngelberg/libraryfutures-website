@@ -106,6 +106,16 @@ nav details > ul {
     }
     max-width: none; /* !max-w-none not needed anymore */
 
+    /* Keep wide content from pushing posts past the screen edge on mobile */
+    overflow-wrap: anywhere; /* long bare URLs wrap */
+    & :where(table) {
+        display: block;
+        overflow-x: auto; /* wide tables scroll on their own */
+    }
+    & :where(iframe, video, embed) {
+        max-width: 100%;
+    }
+
     blockquote {
         p {
           &:first-of-type::before { content: none; }
