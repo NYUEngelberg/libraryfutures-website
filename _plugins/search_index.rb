@@ -61,8 +61,27 @@ module LibraryFuturesSearch
   end
 end
 
+# search.json isn't a page Jekyll knows about, so tell it not to delete the
+# file when it cleans _site; incremental builds read it back (below).
+Jekyll::Hooks.register :site, :after_init do |site|
+  site.keep_files << 'search.json' unless site.keep_files.include?('search.json')
+end
+
 Jekyll::Hooks.register :site, :post_write do |site|
-  items = site.pages.filter_map { |page| LibraryFuturesSearch.entry(page) }
+  path = File.join(site.dest, 'search.json')
+
+  # With incremental builds (and `jekyll serve`), pages that weren't
+  # regenerated have no output in memory. Keep their entries from the last
+  # index instead of dropping them.
+  previous = begin
+    JSON.parse(File.read(path, encoding: 'UTF-8')).to_h { |i| [i['url'], i] }
+  rescue StandardError
+    {}
+  end
+
+  items = site.pages.filter_map do |page|
+    page.output.nil? ? previous[page.url.to_s] : LibraryFuturesSearch.entry(page)
+  end
 
   (site.data['outputs'] || []).each do |o|
     next unless o['kind'] == 'Press' && o['external']
@@ -86,5 +105,5 @@ Jekyll::Hooks.register :site, :post_write do |site|
     i['snippet'] = o['description'].to_s[0, 220] unless o['description'].to_s.strip.empty?
   end
 
-  File.write(File.join(site.dest, 'search.json'), JSON.generate(items.uniq { |i| i['url'] }))
+  File.write(path, JSON.generate(items.uniq { |i| i['url'] }), encoding: 'UTF-8')
 end

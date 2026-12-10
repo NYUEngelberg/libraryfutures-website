@@ -14,7 +14,7 @@ extra_js:
       <h1 class="text-5xl md:text-6xl font-semibold leading-none">Search</h1>
       <span class="block mt-5 mb-8 w-24 md:w-32 h-2 rounded-full bg-gradient-to-r from-[#7d1b6e] to-transparent"></span>
 
-      <form id="search-form" role="search" action="{{ site.baseurl }}/search/" method="get" class="flex flex-col gap-6">
+      <form id="search-form" role="search" aria-label="Search the site" action="{{ site.baseurl }}/search/" method="get" class="flex flex-col gap-6">
         <div class="flex items-end gap-3">
           <label for="search-q" class="sr-only">Search the site</label>
           <input id="search-q" name="q" type="search" autocomplete="off" autofocus
@@ -29,7 +29,7 @@ extra_js:
     </div>
   </section>
 
-  <section class="px-6 py-10 md:px-12" aria-labelledby="search-status">
+  <section class="px-6 py-10 md:px-12" aria-label="Search results">
     <div class="max-w-4xl mx-auto">
       <p id="search-status" class="font-serif italic text-lg text-[#4a4a4a]" aria-live="polite">Type a word or phrase to search the whole site.</p>
       <span class="block mt-4 mb-2 h-1 w-full rounded-full bg-gradient-to-r from-[#7d1b6e] to-transparent"></span>

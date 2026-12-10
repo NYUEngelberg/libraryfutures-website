@@ -15,7 +15,7 @@ module Jekyll
     safe true
     priority :low
 
-    PRESSBOOKS = %r{https?://pubs\.libraryfutures\.net/[^\s"'<>)\]]*}
+    PRESSBOOKS = %r{https?://pubs\.libraryfutures\.net/(?:[^\s"'<>)\]]*[^\s"'<>)\].,;:!?])?}
 
     def generate(site)
       lf = site.data.dig('contentful', 'lf') || {}
