@@ -35,7 +35,9 @@ def call(method, path, body=None, version=None, content_type=None):
             with urllib.request.urlopen(req) as resp:
                 return json.load(resp)
         except urllib.error.HTTPError as e:
-            if e.code == 429 or e.code >= 500:
+            # Retry on rate limits, and on server errors except for POST (a retried
+            # POST could create the same entry twice)
+            if e.code == 429 or (e.code >= 500 and method != 'POST'):
                 time.sleep(2 ** attempt)
                 continue
             raise RuntimeError(f'{method} {path}: {e.code} {e.read()[:300]!r}')
@@ -63,7 +65,17 @@ tag_field = next(f for f in ct['fields'] if f['id'] == 'tag')
 allowed = next(v['in'] for v in tag_field['items']['validations'] if 'in' in v)
 max_topics = next((v['size']['max'] for v in tag_field.get('validations', []) if 'size' in v), 3)
 
-existing = call('GET', '/entries?content_type=news&limit=1000')['items']
+existing, skip = [], 0
+while True:
+    page = call('GET', f'/entries?content_type=news&limit=500&skip={skip}')
+    existing += page['items']
+    skip += len(page['items'])
+    if not page['items'] or skip >= page['total']:
+        break
+# Entries left as drafts (e.g. a publish that failed on an earlier run) are
+# published on this run instead of being counted as already there.
+drafts = {norm_url((e.get('fields', {}).get('externalUrl') or {}).get('en-US', '')): e for e in existing
+          if not e['sys'].get('publishedVersion') and not e['sys'].get('archivedVersion')}
 have_urls = {norm_url((e.get('fields', {}).get('externalUrl') or {}).get('en-US', '')) for e in existing}
 have_slugs = {(e.get('fields', {}).get('prettyUrl') or {}).get('en-US', '') for e in existing}
 
@@ -78,6 +90,12 @@ for row in rows[1:]:
     if date and not re.match(r'^\d{4}-\d{2}-\d{2}$', date):
         problems.append(f'{title}: date "{date}" is not YYYY-MM-DD')
         continue
+    if norm_url(url) in drafts:
+        draft = drafts.pop(norm_url(url))
+        if APPLY:
+            call('PUT', f"/entries/{draft['sys']['id']}/published", None, draft['sys']['version'])
+        added.append(f'{date or "no date"} | {outlet} | {title} (draft published)')
+        continue
     if norm_url(url) in have_urls:
         skipped.append(title)
         continue
@@ -86,9 +104,10 @@ for row in rows[1:]:
     if unknown:
         problems.append(f'{title}: unknown topic {unknown}')
         continue
-    slug = 'press-' + slugify(f'{outlet} {title}')
+    base_slug = slug = 'press-' + slugify(f'{outlet} {title}')
+    n = 2
     while slug in have_slugs:
-        slug += '-2'
+        slug, n = f'{base_slug}-{n}', n + 1
     fields = {
         'title': {'en-US': title},
         'prettyUrl': {'en-US': slug},
@@ -104,7 +123,14 @@ for row in rows[1:]:
         fields['tag'] = {'en-US': topics[:max_topics]}
     if APPLY:
         entry = call('POST', '/entries', {'fields': fields}, content_type='news')
-        call('PUT', f"/entries/{entry['sys']['id']}/published", None, entry['sys']['version'])
+        try:
+            call('PUT', f"/entries/{entry['sys']['id']}/published", None, entry['sys']['version'])
+        except RuntimeError as err:
+            # The entry exists as a draft; a later run will try to publish it again
+            problems.append(f'{title}: created but not published ({err})')
+            have_urls.add(norm_url(url))
+            have_slugs.add(slug)
+            continue
         time.sleep(0.15)
     have_urls.add(norm_url(url))
     have_slugs.add(slug)

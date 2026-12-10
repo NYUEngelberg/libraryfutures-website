@@ -29,12 +29,16 @@
     var p = new URLSearchParams(location.search);
     return { q: (p.get('q') || '').trim(), type: p.get('type') || '' };
   }
-  function writeParams(q, type) {
+  // A new search adds a history entry, so Back returns to the previous one.
+  // Switching the type filter replaces the current entry.
+  function writeParams(q, type, push) {
     var p = new URLSearchParams();
     if (q) p.set('q', q);
     if (type) p.set('type', type);
     var qs = p.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    var url = location.pathname + (qs ? '?' + qs : '');
+    if (url === location.pathname + location.search) return;
+    history[push ? 'pushState' : 'replaceState'](null, '', url);
   }
 
   function search(q) {
@@ -76,9 +80,29 @@
         }
       }
     }
-    var html = escapeHtml(text);
-    var re = new RegExp('(' + words.map(function (w) { return escapeRe(escapeHtml(w)); }).join('|') + ')', 'gi');
-    return html.replace(re, '<mark>$1</mark>');
+    return highlight(text, words);
+  }
+
+  // Wraps each query word in <mark>, matching the same way search does
+  // (ignoring case and accents). Matches are found in the plain text and
+  // each piece is escaped on its own, so entities like &amp; stay intact.
+  function highlight(text, words) {
+    var folded = '', map = [];
+    for (var i = 0; i < text.length; i++) {
+      var f = norm(text[i]);
+      for (var j = 0; j < f.length; j++) { folded += f[j]; map.push(i); }
+    }
+    map.push(text.length);
+    var re = new RegExp(words.map(function (w) { return escapeRe(norm(w)); }).join('|'), 'g');
+    var out = '', last = 0, m;
+    while ((m = re.exec(folded)) !== null) {
+      if (!m[0]) { re.lastIndex++; continue; }
+      var start = map[m.index], end = map[m.index + m[0].length];
+      if (start < last) continue;
+      out += escapeHtml(text.slice(last, start)) + '<mark>' + escapeHtml(text.slice(start, end)) + '</mark>';
+      last = end;
+    }
+    return out + escapeHtml(text.slice(last));
   }
 
   function formatDate(d) {
@@ -152,14 +176,17 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    writeParams(input.value.trim(), '');
+    writeParams(input.value.trim(), '', true);
     render();
   });
   typesBox.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    writeParams(readParams().q, b.dataset.type);
+    writeParams(readParams().q, b.dataset.type, false);
     render();
+    // The buttons are redrawn, so put focus back on the one that was clicked
+    var again = typesBox.querySelector('button[data-type="' + b.dataset.type + '"]');
+    if (again) again.focus();
   });
   window.addEventListener('popstate', render);
 

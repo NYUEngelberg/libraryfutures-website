@@ -104,7 +104,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!b || b.disabled) return;
     page = Number(b.dataset.page);
     apply();
-    document.getElementById('outputs-results-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showResultsTop();
   });
 
   // Any change to the filters or sort starts again from page 1.
@@ -127,8 +127,15 @@ window.addEventListener('DOMContentLoaded', () => {
     topics.forEach((b) => { b.checked = b.value === chip.dataset.topic; });
     page = 1;
     apply();
-    document.getElementById('outputs-results-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showResultsTop();
   });
+
+  // After paging or picking a topic, the clicked button is gone: move focus to the results heading.
+  function showResultsTop() {
+    const heading = document.getElementById('outputs-results-heading');
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   readUrl();
   apply();
