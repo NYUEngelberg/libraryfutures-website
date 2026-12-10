@@ -8,6 +8,9 @@ Only rows whose "Add to site?" is Yes are added.
     set -a; source ~/.lf-contentful.env; set +a
     TARGET_ENV=staging python3 -I tools/contentful_add_press.py press_rows.json           # dry run
     TARGET_ENV=staging python3 -I tools/contentful_add_press.py press_rows.json --apply   # create and publish
+    TARGET_ENV=master python3 -I tools/contentful_add_press.py press_rows.json --apply --draft
+        # create as drafts: the staging site (Preview API) shows them, the live site doesn't.
+        # Run again without --draft at launch to publish them.
 
 Safe to re-run: a row whose article URL is already on an entry is skipped, so new rows can be added to the
 sheet later and the script run again (on staging or master). Editors can also add press by hand in
@@ -17,6 +20,7 @@ External URL.
 import json, os, re, sys, time, unicodedata, urllib.request, urllib.error
 
 APPLY = '--apply' in sys.argv
+DRAFT = '--draft' in sys.argv
 ENV = os.environ.get('TARGET_ENV') or sys.exit('Set TARGET_ENV to staging or master')
 TOKEN, SPACE = os.environ['CONTENTFUL_MANAGEMENT_TOKEN'], os.environ['CONTENTFUL_SPACE_ID']
 BASE = f'https://api.contentful.com/spaces/{SPACE}/environments/{ENV}'
@@ -90,6 +94,10 @@ for row in rows[1:]:
     if date and not re.match(r'^\d{4}-\d{2}-\d{2}$', date):
         problems.append(f'{title}: date "{date}" is not YYYY-MM-DD')
         continue
+    if norm_url(url) in drafts and DRAFT:
+        drafts.pop(norm_url(url))
+        skipped.append(title)
+        continue
     if norm_url(url) in drafts:
         draft = drafts.pop(norm_url(url))
         if APPLY:
@@ -123,6 +131,12 @@ for row in rows[1:]:
         fields['tag'] = {'en-US': topics[:max_topics]}
     if APPLY:
         entry = call('POST', '/entries', {'fields': fields}, content_type='news')
+        if DRAFT:
+            have_urls.add(norm_url(url))
+            have_slugs.add(slug)
+            added.append(f'{date or "no date"} | {outlet} | {title} (draft)')
+            time.sleep(0.15)
+            continue
         try:
             call('PUT', f"/entries/{entry['sys']['id']}/published", None, entry['sys']['version'])
         except RuntimeError as err:
@@ -136,7 +150,7 @@ for row in rows[1:]:
     have_slugs.add(slug)
     added.append(f'{date or "no date"} | {outlet} | {title}')
 
-print(f"{ENV}: {'added and published' if APPLY else 'would add'} {len(added)}, "
+print(f"{ENV}: {('added as drafts' if DRAFT else 'added and published') if APPLY else ('would add as drafts' if DRAFT else 'would add and publish')} {len(added)}, "
       f"already there {len(skipped)}, problems {len(problems)}")
 for line in added:
     print('  +', line)
