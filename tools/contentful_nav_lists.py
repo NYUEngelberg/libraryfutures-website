@@ -5,11 +5,17 @@
     TARGET_ENV=staging python3 -I tools/contentful_nav_lists.py           # dry run
     TARGET_ENV=staging python3 -I tools/contentful_nav_lists.py --apply   # make the changes
 
+    TARGET_ENV=master python3 -I tools/contentful_nav_lists.py --apply --draft
+        # saves the menu change without publishing it: the staging site (Preview API) shows it, the live
+        # site doesn't. Run again without --draft at launch to publish it. Stops if the menu already has
+        # someone else's unpublished edits, so they aren't published or mixed in.
+
 Safe to re-run: menu items that already exist (same title and link) are reused, and nothing is added twice.
 """
 import json, os, sys, time, urllib.request, urllib.error
 
 APPLY = '--apply' in sys.argv
+DRAFT = '--draft' in sys.argv
 ENV = os.environ.get('TARGET_ENV') or sys.exit('Set TARGET_ENV to staging or master')
 TOKEN, SPACE = os.environ['CONTENTFUL_MANAGEMENT_TOKEN'], os.environ['CONTENTFUL_SPACE_ID']
 BASE = f'https://api.contentful.com/spaces/{SPACE}/environments/{ENV}'
@@ -48,7 +54,26 @@ parents = [e for e in entries if val(e, 'title') == PARENT and val(e, 'children'
 if len(parents) != 1:
     sys.exit(f'Expected one "{PARENT}" menu, found {len(parents)}')
 parent = parents[0]
+
+
+def has_other_edits(entry):
+    s = entry['sys']
+    if not s.get('publishedVersion') or s['version'] == s['publishedVersion'] + 1:
+        return False
+    pub = call('GET', f"/public/entries?sys.id={s['id']}")['items']
+    if not pub:
+        return True
+    ours = {k: v for k, v in entry['fields'].items() if k != 'children'}
+    theirs = {k: v for k, v in pub[0]['fields'].items() if k != 'children'}
+    published_ids = [c['sys']['id'] for c in (pub[0]['fields'].get('children') or {}).get('en-US', [])]
+    ours_new = [c['sys']['id'] for c in (entry['fields'].get('children') or {}).get('en-US', [])
+                if c['sys']['id'] not in published_ids]
+    # Only our own items may differ from the published menu
+    return ours != theirs or any(val(by_id.get(i, {'fields': {}}), 'title') not in [n for n, _ in NEW_ITEMS] for i in ours_new)
+
 by_id = {e['sys']['id']: e for e in entries}
+if has_other_edits(parent):
+    sys.exit(f'"{PARENT}" has unpublished edits by someone else; publish or discard them in Contentful first')
 children = list(val(parent, 'children'))
 child_ids = [c['sys']['id'] for c in children]
 
@@ -65,8 +90,9 @@ for title, link in NEW_ITEMS:
         if APPLY:
             item = call('POST', '/entries', {'fields': {'title': {'en-US': title}, 'link': {'en-US': link}}},
                         content_type='navigation')
-            item = call('PUT', f"/entries/{item['sys']['id']}/published", None, item['sys']['version'])
-    elif not item['sys'].get('publishedVersion') and APPLY:
+            if not DRAFT:
+                item = call('PUT', f"/entries/{item['sys']['id']}/published", None, item['sys']['version'])
+    elif not item['sys'].get('publishedVersion') and APPLY and not DRAFT:
         item = call('PUT', f"/entries/{item['sys']['id']}/published", None, item['sys']['version'])
     changes.append(f'add "{title}" to {PARENT}')
     if APPLY:
@@ -78,6 +104,7 @@ if APPLY and any(c.startswith('add') for c in changes):
     fields = parent['fields']
     fields['children'] = {'en-US': children}
     updated = call('PUT', f"/entries/{parent['sys']['id']}", {'fields': fields}, parent['sys']['version'])
-    call('PUT', f"/entries/{parent['sys']['id']}/published", None, updated['sys']['version'])
+    if not DRAFT:
+        call('PUT', f"/entries/{parent['sys']['id']}/published", None, updated['sys']['version'])
 
-print(f"{ENV}: {'done' if APPLY else 'would'}: {'; '.join(changes) if changes else 'nothing to change'}")
+print(f"{ENV}{' (unpublished)' if DRAFT else ''}: {'done' if APPLY else 'would'}: {'; '.join(changes) if changes else 'nothing to change'}")
