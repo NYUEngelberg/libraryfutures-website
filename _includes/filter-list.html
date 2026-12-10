@@ -22,9 +22,10 @@
 <{{ wrap }} {% if include.embedded %}id="all-events" aria-label="{{ include.title }} {{ include.title_accent }}"{% else %}id="main"{% endif %} class="filter-list-page bg-white">
   <div class="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
 
-    <!-- Sidebar: title and filters. On wide screens it stays in view and scrolls on its own. -->
+    <!-- Sidebar: title and filters. It scrolls with the page (one scrollbar); on wide screens
+         filter-list.js keeps it in view while it fits the window. -->
     <aside class="bg-[#f3e8f1] px-6 py-8 md:px-12 md:py-14">
-      <div class="md:sticky md:top-6 md:max-h-[calc(100vh-3rem)] md:overflow-y-auto md:overscroll-contain md:-mr-4 md:pr-4">
+      <div id="list-sidebar" class="md:top-6">
         <{{ htag }} class="text-5xl md:text-6xl font-semibold leading-none">{{ include.title }}{% if include.title_accent %} <span class="block text-[#7d1b6e]">{{ include.title_accent }}</span>{% endif %}</{{ htag }}>
         <span class="block mt-5 mb-8 w-24 md:w-32 h-2 rounded-full bg-gradient-to-r from-[#7d1b6e] to-transparent"></span>
 
@@ -74,19 +75,19 @@
             <fieldset>
               <legend class="font-sans font-black uppercase tracking-wider text-lg text-[#1a1a1a] mb-1">Topics</legend>
               <p class="font-sans text-sm text-[#5c4a58] mb-4">Shows items in any of the topics you check.</p>
-              <div class="flex flex-col gap-2.5">
+              <div class="flex flex-wrap gap-2">
                 {% for topic in data.topics %}
-                  <label class="flex items-start gap-3 font-serif cursor-pointer hover:text-[#7d1b6e]">
-                    <input type="checkbox" name="topic" value="{{ topic.name | slugify }}"
-                           class="mt-1 size-4 shrink-0 appearance-none rounded-sm border-2 border-[#1a1a1a] bg-white checked:bg-[#7d1b6e] checked:border-[#7d1b6e] bg-center bg-no-repeat cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7d1b6e]" />
-                    <span>{{ topic.name | escape }} <span class="text-[#8a7886] font-sans text-sm">{{ topic.count }}</span></span>
+                  <label class="cursor-pointer">
+                    <input type="checkbox" name="topic" value="{{ topic.name | slugify }}" class="peer sr-only" />
+                    <span class="inline-flex items-baseline gap-1.5 rounded-full border-2 border-[#7d1b6e] bg-white px-3 py-1 font-sans text-sm font-bold text-[#651659] hover:bg-[#f9f1f7] peer-checked:bg-[#7d1b6e] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#7d1b6e] transition-colors">{{ topic.name | escape }} <span class="font-normal opacity-75">{{ topic.count }}</span></span>
                   </label>
                 {% endfor %}
               </div>
             </fieldset>
             {% endif %}
 
-            <div class="md:hidden flex flex-wrap gap-3">
+            <!-- Phones: stays at the bottom of the screen while the filters are open -->
+            <div class="md:hidden sticky bottom-0 -mx-6 px-6 py-3 bg-[#f3e8f1] border-t border-[#e3cfe0] flex flex-wrap gap-3">
               <button type="button" id="list-show" class="rounded-full bg-[#7d1b6e] px-5 py-2 font-sans text-sm font-bold uppercase tracking-wider text-white">Show {{ items.size }} {% if items.size == 1 %}result{% else %}results{% endif %}</button>
               <button type="button" class="list-clear rounded-full border-2 border-[#7d1b6e] px-5 py-2 font-sans text-sm font-bold uppercase tracking-wider text-[#7d1b6e]">Clear all</button>
             </div>

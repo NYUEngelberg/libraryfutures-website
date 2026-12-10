@@ -34,6 +34,18 @@
   syncOpen();
   wide.addEventListener('change', syncOpen);
 
+  // The sidebar scrolls with the page. On wide screens it also stays in view, but only while
+  // it fits the window: a sidebar taller than the window would need a scrollbar of its own.
+  const sidebar = document.getElementById('list-sidebar');
+  const pinSidebar = () => {
+    if (!sidebar) return;
+    const fits = wide.matches && sidebar.offsetHeight + 48 <= window.innerHeight;
+    sidebar.style.position = fits ? 'sticky' : '';
+  };
+  pinSidebar();
+  window.addEventListener('resize', pinSidebar);
+  wide.addEventListener('change', pinSidebar);
+
   // Today in the visitor's own time zone, as YYYY-MM-DD (event dates are compared as text)
   const now = new Date();
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
@@ -137,7 +149,15 @@
   });
 
   // Any change to the filters or sort starts again from page 1.
-  form.addEventListener('input', () => { page = 1; apply(); });
+  // When the sidebar is pinned and the reader has scrolled down the results, bring the top of
+  // the new results into view; otherwise the shorter list would leave them looking at a blank area.
+  form.addEventListener('input', () => {
+    page = 1;
+    apply();
+    if (sidebar && sidebar.style.position === 'sticky' && heading.getBoundingClientRect().top < 0) {
+      heading.scrollIntoView({ block: 'start' });
+    }
+  });
   sort.addEventListener('change', () => { page = 1; apply(); });
 
   document.querySelectorAll('.list-clear').forEach((button) => button.addEventListener('click', () => {

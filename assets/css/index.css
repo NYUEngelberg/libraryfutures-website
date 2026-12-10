@@ -138,9 +138,3 @@ a.link:hover, .prose a:not(.button):hover {
   color: #7d1b6e;
   transition: color 0.1s ease-in-out;
 }
-
-/* Topic checkboxes on the list pages (_includes/filter-list.html): white tick when checked */
-.filter-list-page input[name="topic"]:checked {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='white' stroke-width='2.5' d='M3 8l3.5 3.5L13 5'/></svg>");
-  background-size: 100% 100%;
-}
