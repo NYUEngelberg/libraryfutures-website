@@ -4,6 +4,10 @@
     "installCommand": "bundle install && npm ci",
     "redirects": [
         {
+            "source": "/outputs/:path*",
+            "destination": "/publications/"
+        },
+        {
             "source": "/staff/:path+",
             "destination": "/people/:path+"
         },

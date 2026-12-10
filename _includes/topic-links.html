@@ -1,7 +1,7 @@
 {% comment %}
   Topic labels for a post or publication, each linking to its list filtered to
   that topic. Parameters: topics (the Contentful `tag` list), list_url (/blog/,
-  /outputs/ or /press/).
+  /publications/ or /press/).
 {% endcomment %}
 {% assign topic_list = include.topics | compact %}
 {% if topic_list.size > 0 %}

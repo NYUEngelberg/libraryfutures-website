@@ -1,5 +1,5 @@
 {% comment %}
-  A searchable, filterable, paginated list, shared by the Blog, Outputs and
+  A searchable, filterable, paginated list, shared by the Blog, Publications, Events and
   Press and News pages so they look and work the same.
 
   Parameters:
@@ -102,7 +102,7 @@
       <div class="flex flex-wrap items-end justify-between gap-4 pb-5">
         <div>
           <h2 id="list-results-heading" tabindex="-1" class="text-3xl font-semibold focus:outline-none">Results</h2>
-          <p class="font-serif italic text-[#5c4a58]" aria-live="polite">Showing <span id="list-count">{{ items.size }}</span> results</p>
+          <p class="font-serif italic text-[#5c4a58]" aria-live="polite">Showing <span id="list-count">{{ items.size }}</span> <span id="list-noun">{% if items.size == 1 %}result{% else %}results{% endif %}</span></p>
         </div>
         <div class="flex items-center gap-2 font-sans">
           <label for="list-sort" class="text-sm font-black uppercase tracking-wider">Sort</label>

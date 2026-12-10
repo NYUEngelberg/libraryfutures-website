@@ -1,6 +1,6 @@
 """Add a "Named authors" field to the Publication content type (GitHub issue #84), like "Named speakers"
 on events: for authors who don't have a People profile. The site shows these names after the linked
-Author(s) on the publication page and includes them in the Outputs and Press author filter.
+Author(s) on the publication page and includes them in the Publications author filter.
 
     set -a; source ~/.lf-contentful.env; set +a
     TARGET_ENV=staging python3 -I tools/contentful_named_authors.py           # dry run

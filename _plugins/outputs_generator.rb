@@ -1,7 +1,7 @@
 # Builds the lists behind the filterable list pages (_includes/filter-list.html):
 #
 #   site.data['output_lists']['blog-post']   -> /blog/
-#   site.data['output_lists']['publication'] -> /outputs/
+#   site.data['output_lists']['publication'] -> /publications/
 #   site.data['output_lists']['press']       -> /press/
 #   site.data['output_lists']['event']       -> /events/ (type, year, speaker)
 #

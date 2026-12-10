@@ -1,5 +1,5 @@
 // Search, filter, sort and paging for the list pages built from
-// _includes/filter-list.html (Blog, Outputs, Press and News).
+// _includes/filter-list.html (Blog, Publications, Press and News, Events).
 // Filters are kept in the page address (?q=&year=&author=&topic=a,b&sort=&page=)
 // so a filtered view can be bookmarked or shared.
 (() => {
@@ -14,6 +14,7 @@
   const selects = Array.from(form.querySelectorAll('select.list-select'));
   const topics = Array.from(form.querySelectorAll('input[name="topic"]'));
   const count = document.getElementById('list-count');
+  const noun = document.getElementById('list-noun');
   const empty = document.getElementById('list-empty');
   const activeCount = document.getElementById('list-active-count');
   const filters = document.getElementById('list-filters');
@@ -74,6 +75,7 @@
     count.textContent = shown > PER_PAGE
       ? `${(page - 1) * PER_PAGE + 1}–${Math.min(page * PER_PAGE, shown)} of ${shown}`
       : shown;
+    noun.textContent = shown === 1 ? 'result' : 'results';
     empty.classList.toggle('hidden', shown > 0);
     const active = [search.value.trim(), ...selects.map((s) => s.value)].filter(Boolean).length + checked.length;
     activeCount.textContent = active ? `(${active})` : '';

@@ -10,7 +10,7 @@
 {% if person_posts or person_pubs or person_events %}
 <ul class="list-none p-0 m-0 flex flex-col gap-2 w-full">
   {% if person_posts %}<li><a class="btn btn-outline w-full" href="{{ '/blog/' | relative_url }}?author={{ person_slug }}">Blog posts ({{ person_posts.count }})</a></li>{% endif %}
-  {% if person_pubs %}<li><a class="btn btn-outline w-full" href="{{ '/outputs/' | relative_url }}?author={{ person_slug }}">Publications ({{ person_pubs.count }})</a></li>{% endif %}
+  {% if person_pubs %}<li><a class="btn btn-outline w-full" href="{{ '/publications/' | relative_url }}?author={{ person_slug }}">Publications ({{ person_pubs.count }})</a></li>{% endif %}
   {% if person_events %}<li><a class="btn btn-outline w-full" href="{{ '/events/' | relative_url }}?speaker={{ person_slug }}#all-events">Events ({{ person_events.count }})</a></li>{% endif %}
 </ul>
 {% endif %}
