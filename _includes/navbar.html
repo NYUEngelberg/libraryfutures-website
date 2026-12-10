@@ -30,14 +30,14 @@
                       {% assign nav_item = search_nav %}
                     {% endif %}
                   {% endfor %}
-                  <li><a href="{{site.baseurl}}{{nav_item.link}}">{{nav_item.title}}</a></li>
+                  <li><a href="{{ nav_item.link | relative_url }}">{{nav_item.title}}</a></li>
                 {% endfor %}
                   {% if nav.title == "About" %}<li><a href="{{site.baseurl}}/search/">Search</a></li>{% endif %}
               </ul>
             </details>
           </li>
         {% else %}
-          <li><a href="{{site.baseurl}}{{nav.link}}">{{nav.title}}</a></li>
+          <li><a href="{{ nav.link | relative_url }}">{{nav.title}}</a></li>
         {% endif %}
         {% endfor %}
       </ul>
@@ -69,14 +69,14 @@
                     {% assign nav_item = search_nav %}
                   {% endif %}
                 {% endfor %}
-                <li><a href="{{site.baseurl}}{{nav_item.link}}">{{nav_item.title}}</a></li>
+                <li><a href="{{ nav_item.link | relative_url }}">{{nav_item.title}}</a></li>
               {% endfor %}
                 {% if nav.title == "About" %}<li><a href="{{site.baseurl}}/search/">Search</a></li>{% endif %}
             </ul>
           </details>
         </li>
       {% else %}
-        <li><a href="{{site.baseurl}}{{nav.link}}">{{nav.title}}</a></li>
+        <li><a href="{{ nav.link | relative_url }}">{{nav.title}}</a></li>
       {% endif %}
       {% endfor %}
     </ul>

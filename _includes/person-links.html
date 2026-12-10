@@ -4,9 +4,9 @@
   Parameter: name (the person's display name).
 {% endcomment %}
 {% assign person_slug = include.name | slugify %}
-{% assign person_posts = site.data.output_lists["blog-post"].authors | where: "name", include.name | first %}
-{% assign person_pubs = site.data.output_lists["publication"].authors | where: "name", include.name | first %}
-{% assign person_events = site.data.output_lists["event"].authors | where: "name", include.name | first %}
+{% assign person_posts = site.data.output_lists["blog-post"].authors | where: "slug", person_slug | first %}
+{% assign person_pubs = site.data.output_lists["publication"].authors | where: "slug", person_slug | first %}
+{% assign person_events = site.data.output_lists["event"].authors | where: "slug", person_slug | first %}
 {% if person_posts or person_pubs or person_events %}
 <ul class="list-none p-0 m-0 flex flex-col gap-2 w-full">
   {% if person_posts %}<li><a class="btn btn-outline w-full" href="{{ '/blog/' | relative_url }}?author={{ person_slug }}">Blog posts ({{ person_posts.count }})</a></li>{% endif %}

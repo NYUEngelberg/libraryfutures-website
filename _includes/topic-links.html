@@ -1,12 +1,13 @@
 {% comment %}
   Topic labels for a post or publication, each linking to its list filtered to
   that topic. Parameters: topics (the Contentful `tag` list), list_url (/blog/,
-  /publications/ or /press/).
+  /publications/ or /press/), heading (h2 by default; h3 under an h3 sidebar).
 {% endcomment %}
 {% assign topic_list = include.topics | compact %}
 {% if topic_list.size > 0 %}
 <div class="mt-6">
-  <h2 class="font-sans font-black uppercase tracking-wider text-sm text-[#1a1a1a] mb-2">Topics</h2>
+  {% assign topic_heading = include.heading | default: "h2" %}
+  <{{ topic_heading }} class="font-sans font-black uppercase tracking-wider text-sm text-[#1a1a1a] mb-2">Topics</{{ topic_heading }}>
   <ul class="list-none p-0 m-0 flex flex-wrap gap-2">
     {% for t in topic_list %}
       <li><a href="{{ include.list_url | relative_url }}?topic={{ t | slugify }}" class="inline-block rounded-full bg-[#f3e8f1] text-[#651659] px-4 py-1 font-sans text-sm font-bold no-underline hover:bg-[#7d1b6e] hover:text-white transition-colors" title="More about {{ t | escape }}">{{ t | escape }}</a></li>

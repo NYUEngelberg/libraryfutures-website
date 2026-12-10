@@ -6,9 +6,9 @@ top_bar: gray
 <main id="main" class="product-page">
   <section class="grid md:grid-cols-[2fr_1fr] md:px-24 md:py-22 gap-8 lg:gap-16 px-6 py-4">
     <div>
-      <h1 class="font-sans font-black capitalize text-4xl text-[#1a1a1a] mb-3" >{{ page.title }}</h1>
+      <h1 class="font-sans font-black text-4xl text-[#1a1a1a] mb-3" >{{ page.title }}</h1>
       {% if page.subtitle %}
-        <div class="font-sans capitalize text-xl text-[#1a1a1a] mb-3">{{ page.subtitle }}</div>
+        <div class="font-sans text-xl text-[#1a1a1a] mb-3">{{ page.subtitle }}</div>
       {% endif %}
       <div class="product__authors">{{ page.full_author | markdownify }}</div>
       <div class="prose !max-w-none">
@@ -48,7 +48,7 @@ top_bar: gray
           {% endif %}
         {% endfor %}
       {% endif %}
-      {% include topic-links.html topics=page.tag list_url="/publications/" %}
+      {% include topic-links.html topics=page.tag list_url="/publications/" heading="h3" %}
     </div>
   </section>
 </main>

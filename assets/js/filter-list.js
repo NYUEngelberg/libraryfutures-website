@@ -15,6 +15,7 @@
   const topics = Array.from(form.querySelectorAll('input[name="topic"]'));
   const count = document.getElementById('list-count');
   const noun = document.getElementById('list-noun');
+  const showButton = document.getElementById('list-show');
   const empty = document.getElementById('list-empty');
   const activeCount = document.getElementById('list-active-count');
   const filters = document.getElementById('list-filters');
@@ -28,6 +29,14 @@
   const syncOpen = () => { if (wide.matches) filters.open = true; };
   syncOpen();
   wide.addEventListener('change', syncOpen);
+
+  // Today in the visitor's own time zone, as YYYY-MM-DD (event dates are compared as text)
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  list.querySelectorAll('.list-item').forEach((el) => {
+    const label = el.querySelector('.list-upcoming');
+    if (label && el.dataset.date >= today) label.classList.remove('hidden');
+  });
 
   const words = (value) => (value || '').split(' ').filter(Boolean);
   const hasOption = (select, value) => Array.from(select.options).some((o) => o.value === value);
@@ -76,6 +85,7 @@
       ? `${(page - 1) * PER_PAGE + 1}–${Math.min(page * PER_PAGE, shown)} of ${shown}`
       : shown;
     noun.textContent = shown === 1 ? 'result' : 'results';
+    if (showButton) showButton.textContent = `Show ${shown} ${shown === 1 ? 'result' : 'results'}`;
     empty.classList.toggle('hidden', shown > 0);
     const active = [search.value.trim(), ...selects.map((s) => s.value)].filter(Boolean).length + checked.length;
     activeCount.textContent = active ? `(${active})` : '';
@@ -112,6 +122,12 @@
     if (!b || b.disabled) return;
     page = Number(b.dataset.page);
     apply();
+    showResultsTop();
+  });
+
+  // Phones: close the filter panel and jump to the results.
+  if (showButton) showButton.addEventListener('click', () => {
+    filters.open = false;
     showResultsTop();
   });
 

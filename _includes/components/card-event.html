@@ -1,7 +1,7 @@
 {% assign card = include.card %}
 {% assign event_type = include.event_type %}
 
-<div class="relative bg-base-100 shadow-lg rounded-2xl border border-[#e0e0e0] overflow-hidden" data-event-start="{{ card.event_start | date: '%Y-%m-%d' }}">
+<div class="{% if event_type == "upcoming" %}hidden {% endif %}relative bg-base-100 shadow-lg rounded-2xl border border-[#e0e0e0] overflow-hidden" data-event-start="{{ card.event_start | date: '%Y-%m-%d' }}">
   {% if card.external_url and card.external_url.size != 0 %}
     {% assign url=card.external_url %}
   {% else %}

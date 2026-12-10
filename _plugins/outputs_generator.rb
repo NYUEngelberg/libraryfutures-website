@@ -83,7 +83,7 @@ module Jekyll
     private
 
     def item(kind:, entry:, url:, external:, outlet:, format:, names: nil, date: nil)
-      names ||= authors(entry)
+      names = (names || authors(entry)).uniq { |n| Utils.slugify(n) }
       topics = Array(entry['tag']).compact
       {
         # space-separated slugs for the page's filter script
@@ -111,13 +111,21 @@ module Jekyll
       names = Array(entry['authors']).map { |a| a.is_a?(Hash) ? a['display_name'] : nil }.compact
       names += name_list(entry['named_authors'])
       names = name_list(entry['full_author']) if names.empty?
-      names.uniq
+      names.uniq { |n| Utils.slugify(n) }
     end
 
-    # "Jane Doe, [John Smith](https://...)" -> ["Jane Doe", "John Smith"]
+    # "Jane Doe, [John Smith](https://...), and Ana Ruiz" -> ["Jane Doe", "John Smith", "Ana Ruiz"].
+    # A list with one person per line ("- Jane Doe - Director, Somewhere") keeps
+    # just the name from each line.
     def name_list(text)
-      text.to_s.gsub(/\[([^\]]+)\]\([^)]*\)/, '\1')
-          .split(/\s*[,;\n]\s*/).map(&:strip).reject(&:empty?)
+      plain = text.to_s.gsub(/\[([^\]]+)\]\([^)]*\)/, '\1').strip
+      lines = plain.split(/\s*\n\s*/).reject(&:empty?)
+      names = if lines.size > 1 || plain.match?(/\A[-*\u2022]/)
+                lines.map { |l| l.sub(/\A[-*\u2022]\s*/, '').split(/\s+[-\u2013\u2014]\s+|,/).first }
+              else
+                plain.split(/\s*[,;]\s*/)
+              end
+      names.map { |n| n.to_s.strip.sub(/\Aand\s+/i, '').strip }.reject(&:empty?)
     end
 
     def pressbooks_link(pub)
@@ -135,7 +143,7 @@ module Jekyll
         'items' => list,
         'topics' => counts(list.flat_map { |i| i['topics'] }).sort_by { |o| o['name'].downcase },
         'years' => counts(list.map { |i| i['date'].to_s[0, 4] }.reject(&:empty?)).sort_by { |o| o['name'] }.reverse,
-        'authors' => counts(list.flat_map { |i| i['authors'] })
+        'authors' => counts_by_slug(list.flat_map { |i| i['authors'] })
                      .sort_by { |o| [o['name'].split.last.to_s.downcase, o['name'].downcase] },
         'outlets' => counts(list.map { |i| i['outlet'] }.compact).sort_by { |o| o['name'].downcase },
         'formats' => counts(list.map { |i| i['format'] }.compact).sort_by { |o| o['name'].downcase }
@@ -144,6 +152,14 @@ module Jekyll
 
     def counts(values)
       values.tally.map { |name, count| { 'name' => name, 'count' => count } }
+    end
+
+    # Like counts, but names that slugify the same (the filter's value) are one
+    # option, shown with the first spelling; each item is counted once.
+    def counts_by_slug(values)
+      values.group_by { |name| Utils.slugify(name) }.map do |slug, names|
+        { 'name' => names.first, 'slug' => slug, 'count' => names.size }
+      end
     end
 
     def blank?(value)

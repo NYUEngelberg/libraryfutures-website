@@ -18,13 +18,12 @@
 {% assign items = data.items | default: empty %}
 {% assign filters = include.filters | split: "," %}
 {% if include.embedded %}{% assign wrap = "section" %}{% assign htag = "h2" %}{% else %}{% assign wrap = "main" %}{% assign htag = "h1" %}{% endif %}
-{% assign today = site.time | date: "%Y-%m-%d" %}
 
 <{{ wrap }} {% if include.embedded %}id="all-events" aria-label="{{ include.title }} {{ include.title_accent }}"{% else %}id="main"{% endif %} class="filter-list-page bg-white">
   <div class="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
 
     <!-- Sidebar: title and filters. On wide screens it stays in view and scrolls on its own. -->
-    <aside aria-label="Search and filters" class="bg-[#f3e8f1] px-6 py-8 md:px-12 md:py-14">
+    <aside class="bg-[#f3e8f1] px-6 py-8 md:px-12 md:py-14">
       <div class="md:sticky md:top-6 md:max-h-[calc(100vh-3rem)] md:overflow-y-auto md:overscroll-contain md:-mr-4 md:pr-4">
         <{{ htag }} class="text-5xl md:text-6xl font-semibold leading-none">{{ include.title }}{% if include.title_accent %} <span class="block text-[#7d1b6e]">{{ include.title_accent }}</span>{% endif %}</{{ htag }}>
         <span class="block mt-5 mb-8 w-24 md:w-32 h-2 rounded-full bg-gradient-to-r from-[#7d1b6e] to-transparent"></span>
@@ -79,7 +78,7 @@
                 {% for topic in data.topics %}
                   <label class="flex items-start gap-3 font-serif cursor-pointer hover:text-[#7d1b6e]">
                     <input type="checkbox" name="topic" value="{{ topic.name | slugify }}"
-                           class="mt-1 size-4 shrink-0 appearance-none rounded-sm border-2 border-[#1a1a1a] bg-white checked:bg-[#7d1b6e] checked:border-[#7d1b6e] checked:bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><path fill=%22none%22 stroke=%22white%22 stroke-width=%222.5%22 d=%22M3 8l3.5 3.5L13 5%22/></svg>')] bg-center bg-no-repeat cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7d1b6e]" />
+                           class="mt-1 size-4 shrink-0 appearance-none rounded-sm border-2 border-[#1a1a1a] bg-white checked:bg-[#7d1b6e] checked:border-[#7d1b6e] bg-center bg-no-repeat cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7d1b6e]" />
                     <span>{{ topic.name | escape }} <span class="text-[#8a7886] font-sans text-sm">{{ topic.count }}</span></span>
                   </label>
                 {% endfor %}
@@ -87,7 +86,10 @@
             </fieldset>
             {% endif %}
 
-            <button type="button" class="list-clear md:hidden self-start rounded-full border-2 border-[#7d1b6e] px-5 py-2 font-sans text-sm font-bold uppercase tracking-wider text-[#7d1b6e]">Clear all</button>
+            <div class="md:hidden flex flex-wrap gap-3">
+              <button type="button" id="list-show" class="rounded-full bg-[#7d1b6e] px-5 py-2 font-sans text-sm font-bold uppercase tracking-wider text-white">Show {{ items.size }} {% if items.size == 1 %}result{% else %}results{% endif %}</button>
+              <button type="button" class="list-clear rounded-full border-2 border-[#7d1b6e] px-5 py-2 font-sans text-sm font-bold uppercase tracking-wider text-[#7d1b6e]">Clear all</button>
+            </div>
           </form>
         </details>
       </div>
@@ -136,7 +138,7 @@
               data-search="{{ item.title | append: ' ' | append: item.description | append: ' ' | append: authors_text | append: ' ' | append: item.outlet | downcase | escape }}">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
               <span class="rounded-full {{ pill_color }} text-white px-3 py-1 font-sans text-xs font-bold uppercase tracking-wider">{{ pill | escape }}</span>
-              {% if item.kind == "Event" and item.date >= today %}<span class="rounded-full border-2 border-[#7d1b6e] text-[#7d1b6e] px-3 py-0.5 font-sans text-xs font-bold uppercase tracking-wider">Upcoming</span>{% endif %}
+              {% if item.kind == "Event" %}<span class="list-upcoming hidden rounded-full border-2 border-[#7d1b6e] text-[#7d1b6e] px-3 py-0.5 font-sans text-xs font-bold uppercase tracking-wider">Upcoming</span>{% endif %}
             </div>
             <h3 class="font-sans text-xl md:text-2xl leading-snug mb-2">
               <a href="{% if item.external %}{{ item.url | escape }}{% else %}{{ item.url | relative_url }}{% endif %}"
