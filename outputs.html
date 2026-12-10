@@ -50,6 +50,16 @@ extra_js:
             </div>
 
             <div>
+              <label for="outputs-year" class="sr-only">Year</label>
+              <select id="outputs-year" name="year" class="w-full bg-transparent border-0 border-b-2 border-[#1a1a1a] px-0 py-2 font-sans font-bold text-lg focus:outline-none focus:border-[#7d1b6e] cursor-pointer">
+                <option value="">All years</option>
+                {% for year in site.data.output_years %}
+                  <option value="{{ year.name }}">{{ year.name }} ({{ year.count }})</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div>
               <label for="outputs-author" class="sr-only">Author</label>
               <select id="outputs-author" name="author" class="w-full bg-transparent border-0 border-b-2 border-[#1a1a1a] px-0 py-2 font-sans font-bold text-lg focus:outline-none focus:border-[#7d1b6e] cursor-pointer">
                 <option value="">All authors</option>
@@ -83,7 +93,7 @@ extra_js:
     <section aria-labelledby="outputs-results-heading" class="px-6 py-8 md:px-16 md:py-14">
       <p class="font-serif text-lg md:text-xl leading-relaxed max-w-3xl mb-10">
         Everything Library Futures publishes in one place: blog posts, reports, guides and zines, and press coverage of our work.
-        Search, or filter by topic, type and author.
+        Search, or filter by topic, type, year and author.
       </p>
 
       <div class="flex flex-wrap items-end justify-between gap-4 pb-5">
@@ -115,6 +125,7 @@ extra_js:
           <li class="output pt-8 md:pt-10 after:content-[''] after:block after:mt-8 md:after:mt-10 after:h-1 after:w-2/3 after:rounded-full after:bg-gradient-to-r after:from-[#7d1b6e] after:to-transparent"
               data-kind="{{ item.kind | slugify }}"
               data-date="{{ item.date }}"
+              data-year="{{ item.date | slice: 0, 4 }}"
               data-topics="{{ item.topic_slugs }}"
               data-authors="{{ item.author_slugs }}"
               data-search="{{ item.title | append: ' ' | append: item.description | append: ' ' | append: authors_text | append: ' ' | append: item.outlet | downcase | escape }}">

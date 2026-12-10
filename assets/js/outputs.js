@@ -1,5 +1,5 @@
 // Search, filter and sort for the /outputs/ page.
-// Filters are kept in the page address (?q=&type=&author=&topic=a,b&sort=)
+// Filters are kept in the page address (?q=&type=&year=&author=&topic=a,b&sort=)
 // so a filtered view can be bookmarked or shared.
 window.addEventListener('DOMContentLoaded', () => {
   const list = document.getElementById('outputs-list');
@@ -9,6 +9,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const search = document.getElementById('outputs-search');
   const kind = document.getElementById('outputs-kind');
   const author = document.getElementById('outputs-author');
+  const year = document.getElementById('outputs-year');
   const sort = document.getElementById('outputs-sort');
   const topics = Array.from(document.querySelectorAll('#outputs-form input[name="topic"]'));
   const count = document.getElementById('outputs-count');
@@ -33,6 +34,7 @@ window.addEventListener('DOMContentLoaded', () => {
     search.value = params.get('q') || '';
     kind.value = hasOption(kind, params.get('type')) ? params.get('type') : '';
     author.value = hasOption(author, params.get('author')) ? params.get('author') : '';
+    year.value = hasOption(year, params.get('year')) ? params.get('year') : '';
     sort.value = params.get('sort') === 'oldest' ? 'oldest' : 'newest';
     const checked = (params.get('topic') || '').split(',');
     topics.forEach((box) => { box.checked = checked.includes(box.value); });
@@ -43,6 +45,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams();
     if (search.value.trim()) params.set('q', search.value.trim());
     if (kind.value) params.set('type', kind.value);
+    if (year.value) params.set('year', year.value);
     if (author.value) params.set('author', author.value);
     const checked = topics.filter((b) => b.checked).map((b) => b.value);
     if (checked.length) params.set('topic', checked.join(','));
@@ -62,6 +65,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const matches = ordered.filter((el) =>
       terms.every((t) => el.dataset.search.includes(t)) &&
       (!kind.value || el.dataset.kind === kind.value) &&
+      (!year.value || el.dataset.year === year.value) &&
       (!author.value || words(el.dataset.authors).includes(author.value)) &&
       (!checked.length || words(el.dataset.topics).some((t) => checked.includes(t))));
     const shown = matches.length;
@@ -75,7 +79,7 @@ window.addEventListener('DOMContentLoaded', () => {
       ? `${(page - 1) * PER_PAGE + 1}–${Math.min(page * PER_PAGE, shown)} of ${shown}`
       : shown;
     empty.classList.toggle('hidden', shown > 0);
-    const active = [search.value.trim(), kind.value, author.value].filter(Boolean).length + checked.length;
+    const active = [search.value.trim(), kind.value, year.value, author.value].filter(Boolean).length + checked.length;
     activeCount.textContent = active ? `(${active})` : '';
     writeUrl();
   }
@@ -115,6 +119,7 @@ window.addEventListener('DOMContentLoaded', () => {
     search.value = '';
     kind.value = '';
     author.value = '';
+    year.value = '';
     topics.forEach((b) => { b.checked = false; });
     page = 1;
     apply();

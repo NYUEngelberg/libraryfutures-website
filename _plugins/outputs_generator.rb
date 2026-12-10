@@ -55,6 +55,8 @@ module Jekyll
       # Filter options, with how many items each would show
       site.data['output_topics'] = counts(items.flat_map { |i| i['topics'] }).sort_by { |t| t['name'].downcase }
       site.data['output_kinds'] = counts(items.map { |i| i['kind'] })
+      site.data['output_years'] = counts(items.map { |i| i['date'].to_s[0, 4] }.reject(&:empty?))
+                                  .sort_by { |y| y['name'] }.reverse
       site.data['output_authors'] = counts(items.flat_map { |i| i['authors'] })
                                     .sort_by { |a| [a['name'].split.last.to_s.downcase, a['name'].downcase] }
     end
