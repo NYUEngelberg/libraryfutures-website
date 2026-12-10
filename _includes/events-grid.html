@@ -1,0 +1,86 @@
+{% comment %}
+  Past events on the Events page: the event cards, with a search and filter bar
+  (type, year, speaker) above them. Filtering, sorting and paging come from
+  assets/js/filter-list.js, the same script as the Blog and Publications lists.
+  Events that haven't happened yet are left out here; they're under Upcoming.
+  Parameter: default_image (shown on cards without their own image).
+{% endcomment %}
+{% assign data = site.data.output_lists["event"] %}
+{% assign items = data.items | default: empty %}
+{% assign field_class = "w-full bg-transparent border-0 border-b-2 border-[#1a1a1a] px-0 py-2 font-sans font-bold focus:outline-none focus:border-[#7d1b6e]" %}
+
+<section id="all-events" class="filter-list-page py-4 px-6 md:px-24 md:py-8" aria-labelledby="list-results-heading">
+  <h2 id="list-results-heading" tabindex="-1" class="text-2xl font-semibold mt-6 mb-4 focus:outline-none">Past Events</h2>
+
+  <form id="list-form" role="search" aria-label="Search and filter past events" onsubmit="return false"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] gap-x-6 gap-y-4 items-end bg-[#f3e8f1] rounded-2xl px-5 py-5 md:px-6">
+    <div>
+      <label for="list-search" class="block font-sans text-xs font-bold uppercase tracking-wider text-[#5c4a58] mb-1">Search</label>
+      <input id="list-search" name="q" type="search" autocomplete="off" placeholder="Titles, summaries, speakers"
+             class="{{ field_class }} placeholder:text-[#7a6a77] placeholder:font-normal" />
+    </div>
+    {% assign filter_defs = "type|All types|Type|format,year|All years|Year|year,speaker|All speakers|Speaker|authors" | split: "," %}
+    {% for def in filter_defs %}
+      {% assign d = def | split: "|" %}
+      {% case d[0] %}
+        {% when "type" %}{% assign options = data.formats %}
+        {% when "year" %}{% assign options = data.years %}
+        {% else %}{% assign options = data.authors %}
+      {% endcase %}
+      <div>
+        <label for="list-{{ d[0] }}" class="block font-sans text-xs font-bold uppercase tracking-wider text-[#5c4a58] mb-1">{{ d[2] }}</label>
+        <select id="list-{{ d[0] }}" name="{{ d[0] }}" data-field="{{ d[3] }}" class="list-select {{ field_class }} cursor-pointer">
+          <option value="">{{ d[1] }}</option>
+          {% for o in options %}<option value="{{ o.name | slugify }}">{{ o.name | escape }}</option>{% endfor %}
+        </select>
+      </div>
+    {% endfor %}
+    <button type="button" class="list-clear justify-self-start font-sans text-sm font-bold uppercase tracking-wider text-[#7d1b6e] underline underline-offset-4 hover:text-[#57068c] py-2">Clear</button>
+  </form>
+
+  <div class="flex flex-wrap items-baseline justify-between gap-3 mt-5 mb-5">
+    <p class="font-serif italic text-[#5c4a58]" aria-live="polite">Showing <span id="list-count">{{ items.size }}</span> <span id="list-noun">events</span></p>
+    <p class="flex items-baseline gap-3">
+      <label for="list-sort" class="font-sans text-sm font-bold uppercase tracking-wider">Sort</label>
+      <select id="list-sort" name="sort" class="bg-transparent border-0 border-b-2 border-[#1a1a1a] py-1 font-sans text-sm font-bold uppercase tracking-wider cursor-pointer focus:outline-none focus:border-[#7d1b6e]">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </p>
+  </div>
+
+  <p id="list-empty" class="hidden py-10 font-serif text-lg">No past events match. Try another speaker or year, or clear the filters.</p>
+
+  <ol id="list-items" data-per-page="24" data-noun="event" data-past-only class="list-none p-0 m-0 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {% for item in items %}
+      {% capture search_text %}{{ item.title }} {{ item.description }} {{ item.authors | join: " " }} {{ item.format }}{% endcapture %}
+      <li class="list-item relative bg-base-100 shadow-lg rounded-2xl border border-[#e0e0e0] overflow-hidden"
+          data-date="{{ item.date }}"
+          data-year="{{ item.date | slice: 0, 4 }}"
+          data-format="{{ item.format | slugify }}"
+          data-authors="{{ item.author_slugs }}"
+          data-topics="{{ item.topic_slugs }}"
+          data-search="{{ search_text | downcase | strip_newlines | escape }}">
+        {% assign img = item.image | default: include.default_image %}
+        <figure class="aspect-16/9 m-0">
+          {% if img.url %}<img class="w-full h-full object-cover" src="{{ img.url }}" alt="" loading="lazy" />{% endif %}
+        </figure>
+        <div class="p-5 flex flex-col gap-3">
+          <span>{{ item.date | date: "%B %d, %Y" }}</span>
+          <h3 class="font-sans text-lg font-bold leading-tight text-[#1a1a1a]">
+            <a href="{{ item.url | relative_url }}" class="after:absolute after:inset-0 hover:text-[#7d1b6e] focus-visible:outline-2 focus-visible:outline-[#7d1b6e]">{{ item.title | escape }}{% if item.external %}<span class="sr-only"> (opens another site)</span>{% endif %}</a>
+          </h3>
+          {% if item.format %}
+          <div><span class="inline-block font-sans text-[12px] font-bold tracking-[0.12em] uppercase text-[#7d1b6e] bg-[#f3e8f1] px-2.5 py-1">{{ item.format | escape }}</span></div>
+          {% endif %}
+          {% if item.authors.size > 0 %}<p class="font-sans text-sm font-bold text-[#4a4a4a]"><span class="sr-only">Speakers: </span>{{ item.authors | join: ", " | escape }}</p>{% endif %}
+          {% if item.description != "" %}<p>{{ item.description | escape }}</p>{% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+
+  <nav id="list-pager" aria-label="Past events pages" class="flex flex-wrap items-center justify-center gap-1 mt-10" hidden></nav>
+</section>
+
+<script src="{{ '/assets/js/filter-list.js' | relative_url }}"></script>

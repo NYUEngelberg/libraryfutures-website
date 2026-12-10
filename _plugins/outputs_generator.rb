@@ -70,7 +70,8 @@ module Jekyll
           outlet: nil,
           format: event['event_type'],
           names: name_list(event['named_speakers']),
-          date: event['event_start']
+          date: event['event_start'],
+          image: event['featured_image']
         )
       end
 
@@ -82,7 +83,7 @@ module Jekyll
 
     private
 
-    def item(kind:, entry:, url:, external:, outlet:, format:, names: nil, date: nil)
+    def item(kind:, entry:, url:, external:, outlet:, format:, names: nil, date: nil, image: nil)
       names = (names || authors(entry)).uniq { |n| Utils.slugify(n) }
       topics = Array(entry['tag']).compact
       {
@@ -98,7 +99,8 @@ module Jekyll
         'outlet' => blank?(outlet) ? nil : outlet,
         'format' => blank?(format) ? nil : format,
         'authors' => names,
-        'topics' => topics
+        'topics' => topics,
+        'image' => image.is_a?(Hash) ? image : nil
       }
     end
 

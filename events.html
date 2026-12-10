@@ -56,14 +56,6 @@ extra_js:
     </div>
   </div>
 
-  {% comment %} Every event, searchable and filterable (_includes/filter-list.html) {% endcomment %}
-  {% include filter-list.html
-     list="event"
-     embedded=true
-     title="All"
-     title_accent="events"
-     intro="Webinars, conferences and gatherings from Library Futures, newest first. Search, or filter by type, year and speaker. Many past webinars link to their recordings."
-     filters="type,year,speaker"
-  %}
+  {% include events-grid.html default_image=page_data.default_event_image %}
 </main>
 

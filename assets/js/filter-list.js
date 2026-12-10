@@ -1,5 +1,6 @@
 // Search, filter, sort and paging for the list pages built from
-// _includes/filter-list.html (Blog, Publications, Press and News, Events).
+// _includes/filter-list.html (Blog, Publications, Press and News) and the past-events grid
+// (_includes/events-grid.html). Elements that a page leaves out (topics, the phone filter panel) are skipped.
 // Filters are kept in the page address (?q=&year=&author=&topic=a,b&sort=&page=)
 // so a filtered view can be bookmarked or shared.
 (() => {
@@ -15,18 +16,21 @@
   const topics = Array.from(form.querySelectorAll('input[name="topic"]'));
   const count = document.getElementById('list-count');
   const noun = document.getElementById('list-noun');
+  const NOUN = list.dataset.noun || 'result';
   const showButton = document.getElementById('list-show');
   const empty = document.getElementById('list-empty');
   const activeCount = document.getElementById('list-active-count');
   const filters = document.getElementById('list-filters');
   const pager = document.getElementById('list-pager');
   const heading = document.getElementById('list-results-heading');
-  const PER_PAGE = 20;
+  const PER_PAGE = Number(list.dataset.perPage) || 20;
+  // The past-events grid leaves out events that haven't happened yet (they're under Upcoming)
+  const pastOnly = 'pastOnly' in list.dataset;
   let page = 1;
 
   // Filters are always open on wide screens and collapsible on phones.
   const wide = window.matchMedia('(min-width: 768px)');
-  const syncOpen = () => { if (wide.matches) filters.open = true; };
+  const syncOpen = () => { if (filters && wide.matches) filters.open = true; };
   syncOpen();
   wide.addEventListener('change', syncOpen);
 
@@ -71,6 +75,7 @@
     ordered.forEach((el) => list.appendChild(el));
 
     const matches = ordered.filter((el) =>
+      (!pastOnly || el.dataset.date < today) &&
       terms.every((t) => el.dataset.search.includes(t)) &&
       selects.every((s) => !s.value || words(el.dataset[s.dataset.field]).includes(s.value)) &&
       (!checked.length || words(el.dataset.topics).some((t) => checked.includes(t))));
@@ -84,11 +89,11 @@
     count.textContent = shown > PER_PAGE
       ? `${(page - 1) * PER_PAGE + 1}–${Math.min(page * PER_PAGE, shown)} of ${shown}`
       : shown;
-    noun.textContent = shown === 1 ? 'result' : 'results';
+    noun.textContent = shown === 1 ? NOUN : `${NOUN}s`;
     if (showButton) showButton.textContent = `Show ${shown} ${shown === 1 ? 'result' : 'results'}`;
     empty.classList.toggle('hidden', shown > 0);
     const active = [search.value.trim(), ...selects.map((s) => s.value)].filter(Boolean).length + checked.length;
-    activeCount.textContent = active ? `(${active})` : '';
+    if (activeCount) activeCount.textContent = active ? `(${active})` : '';
     writeUrl();
   }
 
@@ -127,7 +132,7 @@
 
   // Phones: close the filter panel and jump to the results.
   if (showButton) showButton.addEventListener('click', () => {
-    filters.open = false;
+    if (filters) filters.open = false;
     showResultsTop();
   });
 
