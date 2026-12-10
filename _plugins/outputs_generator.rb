@@ -1,5 +1,12 @@
-# Builds site.data['outputs']: one list of blog posts, publications and press
-# mentions from Contentful, in a common shape for the /outputs/ page.
+# Builds the lists behind the filterable list pages (_includes/filter-list.html):
+#
+#   site.data['output_lists']['blog-post']   -> /blog/
+#   site.data['output_lists']['publication'] -> /outputs/
+#   site.data['output_lists']['press']       -> /press/
+#
+# Each list has `items` (newest first) and the options for its filters, with
+# how many items each would show: topics, years, authors, outlets, formats.
+# site.data['outputs'] keeps every item in one list (used by the search index).
 #
 # Each item has: kind, title, date, description, url, external, outlet,
 # format, authors (display names) and topics (the Contentful `tag` field).
@@ -51,14 +58,8 @@ module Jekyll
 
       items.sort_by! { |i| i['date'].to_s }.reverse!
       site.data['outputs'] = items
-
-      # Filter options, with how many items each would show
-      site.data['output_topics'] = counts(items.flat_map { |i| i['topics'] }).sort_by { |t| t['name'].downcase }
-      site.data['output_kinds'] = counts(items.map { |i| i['kind'] })
-      site.data['output_years'] = counts(items.map { |i| i['date'].to_s[0, 4] }.reject(&:empty?))
-                                  .sort_by { |y| y['name'] }.reverse
-      site.data['output_authors'] = counts(items.flat_map { |i| i['authors'] })
-                                    .sort_by { |a| [a['name'].split.last.to_s.downcase, a['name'].downcase] }
+      site.data['output_lists'] = items.group_by { |i| Utils.slugify(i['kind']) }
+                                       .transform_values { |list| options(list) }
     end
 
     private
@@ -108,6 +109,19 @@ module Jekyll
         return match[0] if match
       end
       nil
+    end
+
+    # The items plus each filter's options, with how many items each would show
+    def options(list)
+      {
+        'items' => list,
+        'topics' => counts(list.flat_map { |i| i['topics'] }).sort_by { |o| o['name'].downcase },
+        'years' => counts(list.map { |i| i['date'].to_s[0, 4] }.reject(&:empty?)).sort_by { |o| o['name'] }.reverse,
+        'authors' => counts(list.flat_map { |i| i['authors'] })
+                     .sort_by { |o| [o['name'].split.last.to_s.downcase, o['name'].downcase] },
+        'outlets' => counts(list.map { |i| i['outlet'] }.compact).sort_by { |o| o['name'].downcase },
+        'formats' => counts(list.map { |i| i['format'] }.compact).sort_by { |o| o['name'].downcase }
+      }
     end
 
     def counts(values)

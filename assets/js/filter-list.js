@@ -1,22 +1,24 @@
-// Search, filter and sort for the /outputs/ page.
-// Filters are kept in the page address (?q=&type=&year=&author=&topic=a,b&sort=)
+// Search, filter, sort and paging for the list pages built from
+// _includes/filter-list.html (Blog, Outputs, Press and News).
+// Filters are kept in the page address (?q=&year=&author=&topic=a,b&sort=&page=)
 // so a filtered view can be bookmarked or shared.
-window.addEventListener('DOMContentLoaded', () => {
-  const list = document.getElementById('outputs-list');
+(() => {
+  const list = document.getElementById('list-items');
   if (!list) return;
 
-  const items = Array.from(list.querySelectorAll('.output'));
-  const search = document.getElementById('outputs-search');
-  const kind = document.getElementById('outputs-kind');
-  const author = document.getElementById('outputs-author');
-  const year = document.getElementById('outputs-year');
-  const sort = document.getElementById('outputs-sort');
-  const topics = Array.from(document.querySelectorAll('#outputs-form input[name="topic"]'));
-  const count = document.getElementById('outputs-count');
-  const empty = document.getElementById('outputs-empty');
-  const activeCount = document.getElementById('outputs-active-count');
-  const filters = document.getElementById('outputs-filters');
-  const pager = document.getElementById('outputs-pager');
+  const items = Array.from(list.querySelectorAll('.list-item'));
+  const form = document.getElementById('list-form');
+  const search = document.getElementById('list-search');
+  const sort = document.getElementById('list-sort');
+  // Dropdown filters; each one's data-field names the item attribute it matches
+  const selects = Array.from(form.querySelectorAll('select.list-select'));
+  const topics = Array.from(form.querySelectorAll('input[name="topic"]'));
+  const count = document.getElementById('list-count');
+  const empty = document.getElementById('list-empty');
+  const activeCount = document.getElementById('list-active-count');
+  const filters = document.getElementById('list-filters');
+  const pager = document.getElementById('list-pager');
+  const heading = document.getElementById('list-results-heading');
   const PER_PAGE = 20;
   let page = 1;
 
@@ -32,9 +34,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function readUrl() {
     const params = new URLSearchParams(window.location.search);
     search.value = params.get('q') || '';
-    kind.value = hasOption(kind, params.get('type')) ? params.get('type') : '';
-    author.value = hasOption(author, params.get('author')) ? params.get('author') : '';
-    year.value = hasOption(year, params.get('year')) ? params.get('year') : '';
+    selects.forEach((s) => { s.value = hasOption(s, params.get(s.name)) ? params.get(s.name) : ''; });
     sort.value = params.get('sort') === 'oldest' ? 'oldest' : 'newest';
     const checked = (params.get('topic') || '').split(',');
     topics.forEach((box) => { box.checked = checked.includes(box.value); });
@@ -44,9 +44,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function writeUrl() {
     const params = new URLSearchParams();
     if (search.value.trim()) params.set('q', search.value.trim());
-    if (kind.value) params.set('type', kind.value);
-    if (year.value) params.set('year', year.value);
-    if (author.value) params.set('author', author.value);
+    selects.forEach((s) => { if (s.value) params.set(s.name, s.value); });
     const checked = topics.filter((b) => b.checked).map((b) => b.value);
     if (checked.length) params.set('topic', checked.join(','));
     if (sort.value === 'oldest') params.set('sort', 'oldest');
@@ -64,9 +62,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const matches = ordered.filter((el) =>
       terms.every((t) => el.dataset.search.includes(t)) &&
-      (!kind.value || el.dataset.kind === kind.value) &&
-      (!year.value || el.dataset.year === year.value) &&
-      (!author.value || words(el.dataset.authors).includes(author.value)) &&
+      selects.every((s) => !s.value || words(el.dataset[s.dataset.field]).includes(s.value)) &&
       (!checked.length || words(el.dataset.topics).some((t) => checked.includes(t))));
     const shown = matches.length;
     const pages = Math.max(1, Math.ceil(shown / PER_PAGE));
@@ -79,7 +75,7 @@ window.addEventListener('DOMContentLoaded', () => {
       ? `${(page - 1) * PER_PAGE + 1}–${Math.min(page * PER_PAGE, shown)} of ${shown}`
       : shown;
     empty.classList.toggle('hidden', shown > 0);
-    const active = [search.value.trim(), kind.value, year.value, author.value].filter(Boolean).length + checked.length;
+    const active = [search.value.trim(), ...selects.map((s) => s.value)].filter(Boolean).length + checked.length;
     activeCount.textContent = active ? `(${active})` : '';
     writeUrl();
   }
@@ -103,6 +99,12 @@ window.addEventListener('DOMContentLoaded', () => {
       btn('<span aria-hidden="true">→</span><span class="sr-only">Next page</span>', page + 1, page === pages ? 'disabled' : '');
   }
 
+  // After paging or picking a topic the clicked button is gone: move focus to the results heading.
+  function showResultsTop() {
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   pager.addEventListener('click', (event) => {
     const b = event.target.closest('button[data-page]');
     if (!b || b.disabled) return;
@@ -112,14 +114,12 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   // Any change to the filters or sort starts again from page 1.
-  document.getElementById('outputs-form').addEventListener('input', () => { page = 1; apply(); });
+  form.addEventListener('input', () => { page = 1; apply(); });
   sort.addEventListener('change', () => { page = 1; apply(); });
 
-  document.querySelectorAll('.outputs-clear').forEach((button) => button.addEventListener('click', () => {
+  document.querySelectorAll('.list-clear').forEach((button) => button.addEventListener('click', () => {
     search.value = '';
-    kind.value = '';
-    author.value = '';
-    year.value = '';
+    selects.forEach((s) => { s.value = ''; });
     topics.forEach((b) => { b.checked = false; });
     page = 1;
     apply();
@@ -127,7 +127,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Clicking a topic label on a result filters to just that topic.
   list.addEventListener('click', (event) => {
-    const chip = event.target.closest('.output-topic');
+    const chip = event.target.closest('.list-topic');
     if (!chip) return;
     topics.forEach((b) => { b.checked = b.value === chip.dataset.topic; });
     page = 1;
@@ -135,13 +135,6 @@ window.addEventListener('DOMContentLoaded', () => {
     showResultsTop();
   });
 
-  // After paging or picking a topic, the clicked button is gone: move focus to the results heading.
-  function showResultsTop() {
-    const heading = document.getElementById('outputs-results-heading');
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
   readUrl();
   apply();
-});
+})();

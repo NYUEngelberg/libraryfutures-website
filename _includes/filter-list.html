@@ -1,0 +1,160 @@
+{% comment %}
+  A searchable, filterable, paginated list, shared by the Blog, Outputs and
+  Press and News pages so they look and work the same.
+
+  Parameters:
+    list         which list from site.data.output_lists: blog-post, publication or press
+    title        first line of the heading
+    title_accent second line of the heading, in purple (optional)
+    intro        sentence above the results
+    filters      comma-separated, in order: format, outlet, year, author
+
+  The data comes from _plugins/outputs_generator.rb; the filtering from
+  assets/js/filter-list.js.
+{% endcomment %}
+{% assign data = site.data.output_lists[include.list] %}
+{% assign items = data.items | default: empty %}
+{% assign filters = include.filters | split: "," %}
+
+<main id="main" class="filter-list-page bg-white">
+  <div class="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+
+    <!-- Sidebar: title and filters. On wide screens it stays in view and scrolls on its own. -->
+    <aside aria-label="Search and filters" class="bg-[#f3e8f1] px-6 py-8 md:px-12 md:py-14">
+      <div class="md:sticky md:top-6 md:max-h-[calc(100vh-3rem)] md:overflow-y-auto md:overscroll-contain md:-mr-4 md:pr-4">
+        <h1 class="text-5xl md:text-6xl font-semibold leading-none">{{ include.title }}{% if include.title_accent %} <span class="block text-[#7d1b6e]">{{ include.title_accent }}</span>{% endif %}</h1>
+        <span class="block mt-5 mb-8 w-24 md:w-32 h-2 rounded-full bg-gradient-to-r from-[#7d1b6e] to-transparent"></span>
+
+        <details id="list-filters" class="group">
+          <summary class="md:hidden cursor-pointer list-none flex items-center justify-between rounded-full bg-[#7d1b6e] text-white px-5 py-3 font-sans font-bold uppercase tracking-wider text-sm">
+            <span>Search and filters <span id="list-active-count"></span></span>
+            <span aria-hidden="true" class="group-open:rotate-180 transition-transform">&#9662;</span>
+          </summary>
+
+          <form id="list-form" class="flex flex-col gap-7 pt-6 md:pt-0" role="search" aria-label="Search and filter this list" onsubmit="return false">
+            <div class="hidden md:flex items-baseline justify-between">
+              <h2 class="font-sans font-black uppercase tracking-wider text-lg text-[#1a1a1a]">Search and filters</h2>
+              <button type="button" class="list-clear font-sans text-sm font-bold uppercase tracking-wider text-[#7d1b6e] underline underline-offset-4 hover:text-[#57068c]">Clear all</button>
+            </div>
+
+            <div>
+              <label for="list-search" class="sr-only">Search</label>
+              <input id="list-search" name="q" type="search" autocomplete="off"
+                     placeholder="Search titles, summaries{% if filters contains 'author' %}, authors{% endif %}{% if filters contains 'outlet' %}, outlets{% endif %}"
+                     class="w-full bg-transparent border-0 border-b-2 border-[#1a1a1a] px-0 py-2 font-sans font-bold text-lg placeholder:text-[#7a6a77] placeholder:font-normal focus:outline-none focus:border-[#7d1b6e]" />
+            </div>
+
+            {% for filter in filters %}
+              {% case filter %}
+                {% when "format" %}{% assign options = data.formats %}{% assign all_label = "All formats" %}{% assign label = "Format" %}{% assign field = "format" %}
+                {% when "outlet" %}{% assign options = data.outlets %}{% assign all_label = "All outlets" %}{% assign label = "Outlet" %}{% assign field = "outlet" %}
+                {% when "year" %}{% assign options = data.years %}{% assign all_label = "All years" %}{% assign label = "Year" %}{% assign field = "year" %}
+                {% when "author" %}{% assign options = data.authors %}{% assign all_label = "All authors" %}{% assign label = "Author" %}{% assign field = "authors" %}
+                {% else %}{% continue %}
+              {% endcase %}
+              {% if options.size > 0 %}
+              <div>
+                <label for="list-{{ filter }}" class="sr-only">{{ label }}</label>
+                <select id="list-{{ filter }}" name="{{ filter }}" data-field="{{ field }}" class="list-select w-full bg-transparent border-0 border-b-2 border-[#1a1a1a] px-0 py-2 font-sans font-bold text-lg focus:outline-none focus:border-[#7d1b6e] cursor-pointer">
+                  <option value="">{{ all_label }}</option>
+                  {% for o in options %}
+                    <option value="{{ o.name | slugify }}">{{ o.name | escape }}{% unless filter == "author" %} ({{ o.count }}){% endunless %}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              {% endif %}
+            {% endfor %}
+
+            {% if data.topics.size > 0 %}
+            <fieldset>
+              <legend class="font-sans font-black uppercase tracking-wider text-lg text-[#1a1a1a] mb-1">Topics</legend>
+              <p class="font-sans text-sm text-[#5c4a58] mb-4">Shows items in any of the topics you check.</p>
+              <div class="flex flex-col gap-2.5">
+                {% for topic in data.topics %}
+                  <label class="flex items-start gap-3 font-serif cursor-pointer hover:text-[#7d1b6e]">
+                    <input type="checkbox" name="topic" value="{{ topic.name | slugify }}"
+                           class="mt-1 size-4 shrink-0 appearance-none rounded-sm border-2 border-[#1a1a1a] bg-white checked:bg-[#7d1b6e] checked:border-[#7d1b6e] checked:bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><path fill=%22none%22 stroke=%22white%22 stroke-width=%222.5%22 d=%22M3 8l3.5 3.5L13 5%22/></svg>')] bg-center bg-no-repeat cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7d1b6e]" />
+                    <span>{{ topic.name | escape }} <span class="text-[#8a7886] font-sans text-sm">{{ topic.count }}</span></span>
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+            {% endif %}
+
+            <button type="button" class="list-clear md:hidden self-start rounded-full border-2 border-[#7d1b6e] px-5 py-2 font-sans text-sm font-bold uppercase tracking-wider text-[#7d1b6e]">Clear all</button>
+          </form>
+        </details>
+      </div>
+    </aside>
+
+    <!-- Results -->
+    <section aria-labelledby="list-results-heading" class="px-6 py-8 md:px-16 md:py-14">
+      {% if include.intro %}
+      <div class="font-serif text-lg md:text-xl leading-relaxed max-w-3xl mb-10">{{ include.intro }}</div>
+      {% endif %}
+
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-5">
+        <div>
+          <h2 id="list-results-heading" tabindex="-1" class="text-3xl font-semibold focus:outline-none">Results</h2>
+          <p class="font-serif italic text-[#5c4a58]" aria-live="polite">Showing <span id="list-count">{{ items.size }}</span> results</p>
+        </div>
+        <div class="flex items-center gap-2 font-sans">
+          <label for="list-sort" class="text-sm font-black uppercase tracking-wider">Sort</label>
+          <select id="list-sort" name="sort" class="bg-transparent border-0 border-b-2 border-[#1a1a1a] py-1 pr-1 font-sans font-bold text-sm uppercase tracking-wider focus:outline-none focus:border-[#7d1b6e] cursor-pointer">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
+      </div>
+
+      <span aria-hidden="true" class="block h-2 w-full rounded-full bg-gradient-to-r from-[#7d1b6e] to-transparent"></span>
+
+      <p id="list-empty" class="hidden py-10 font-serif text-lg">Nothing matches these filters. Try removing a topic or clearing the search.</p>
+
+      <ol id="list-items" class="list-none p-0 m-0">
+        {% for item in items %}
+          {% capture authors_text %}{{ item.authors | join: ", " }}{% endcapture %}
+          {% case item.kind %}
+            {% when "Publication" %}{% assign pill_color = "bg-[#57068c]" %}{% assign pill = item.format | default: "Publication" %}
+            {% when "Press" %}{% assign pill_color = "bg-[#1a1a1a]" %}{% assign pill = item.outlet | default: "Press" %}
+            {% else %}{% assign pill_color = "bg-[#7d1b6e]" %}{% assign pill = "Blog post" %}
+          {% endcase %}
+          <li class="list-item pt-8 md:pt-10 after:content-[''] after:block after:mt-8 md:after:mt-10 after:h-1 after:w-2/3 after:rounded-full after:bg-gradient-to-r after:from-[#7d1b6e] after:to-transparent"
+              data-date="{{ item.date }}"
+              data-year="{{ item.date | slice: 0, 4 }}"
+              data-topics="{{ item.topic_slugs }}"
+              data-authors="{{ item.author_slugs }}"
+              data-outlet="{{ item.outlet | slugify }}"
+              data-format="{{ item.format | slugify }}"
+              data-search="{{ item.title | append: ' ' | append: item.description | append: ' ' | append: authors_text | append: ' ' | append: item.outlet | downcase | escape }}">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
+              <span class="rounded-full {{ pill_color }} text-white px-3 py-1 font-sans text-xs font-bold uppercase tracking-wider">{{ pill | escape }}</span>
+            </div>
+            <h3 class="font-sans text-xl md:text-2xl leading-snug mb-2">
+              <a href="{% if item.external %}{{ item.url | escape }}{% else %}{{ item.url | relative_url }}{% endif %}"
+                 class="border-b-2 border-[#c9a8c4] hover:border-[#7d1b6e] hover:text-[#7d1b6e] transition-colors"
+                 {% if item.external %}target="_blank" rel="noopener"{% endif %}>{{ item.title | escape }}{% if item.external %}<span class="sr-only"> (opens in a new tab)</span>&nbsp;<span aria-hidden="true" class="text-[#7d1b6e]">&#8599;</span>{% endif %}</a>
+            </h3>
+            {% if item.authors.size > 0 %}<p class="font-sans font-bold text-[#1a1a1a] mb-1">{{ authors_text | escape }}</p>{% endif %}
+            {% if item.date != "" %}
+              <time datetime="{{ item.date }}" class="block font-sans text-sm font-bold uppercase tracking-wider text-[#5c4a58] mb-4">{{ item.date | date: "%B %-d, %Y" }}</time>
+            {% endif %}
+            {% if item.description != "" %}<p class="font-serif text-[#333] leading-relaxed mb-5 max-w-3xl">{{ item.description | escape }}</p>{% endif %}
+            {% if item.topics.size > 0 %}
+              <ul class="list-none p-0 m-0 flex flex-wrap gap-2" aria-label="Topics">
+                {% for t in item.topics %}
+                  <li><button type="button" class="list-topic rounded-full bg-[#f3e8f1] text-[#651659] px-4 py-1 font-sans text-sm font-bold hover:bg-[#7d1b6e] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7d1b6e] transition-colors cursor-pointer" data-topic="{{ t | slugify }}" title="Show everything about {{ t | escape }}">{{ t | escape }}</button></li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+
+      <nav id="list-pager" aria-label="Result pages" hidden
+           class="flex flex-wrap items-center justify-center gap-1 pt-10 [&_button]:text-[#1a1a1a] [&_button:not(:disabled):hover]:bg-[#f3e8f1] [&_button[aria-current]]:bg-[#7d1b6e] [&_button[aria-current]]:text-white"></nav>
+    </section>
+  </div>
+</main>
+
+<script src="{{ '/assets/js/filter-list.js' | relative_url }}"></script>

@@ -32,6 +32,7 @@
                   {% endfor %}
                   <li><a href="{{site.baseurl}}{{nav_item.link}}">{{nav_item.title}}</a></li>
                 {% endfor %}
+                  {% if nav.title == "About" %}<li><a href="{{site.baseurl}}/search/">Search</a></li>{% endif %}
               </ul>
             </details>
           </li>
@@ -70,6 +71,7 @@
                 {% endfor %}
                 <li><a href="{{site.baseurl}}{{nav_item.link}}">{{nav_item.title}}</a></li>
               {% endfor %}
+                {% if nav.title == "About" %}<li><a href="{{site.baseurl}}/search/">Search</a></li>{% endif %}
             </ul>
           </details>
         </li>
