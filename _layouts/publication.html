@@ -15,7 +15,7 @@ top_bar: gray
         {{ page.introduction | markdownify }}
       </div>
     </div>
-    <img src="{{ page.cover_image.url }}" /> 
+    <img src="{{ page.cover_image.url }}" alt="{{ page.cover_image.description | escape }}" />
   </section>
 
   <section class="grid lg:grid-cols-[2fr_1fr] lg:px-24 lg:py-8 lg:gap-16 px-6 py-6">

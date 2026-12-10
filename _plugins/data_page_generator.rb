@@ -71,6 +71,15 @@ module Jekyll
       # add all the information defined in _data for the current record to the
       # current page (so that we can access it with liquid tags)
       self.data.merge!(data)
+
+      # The record's own fields are merged in last, so a record with a `title`
+      # field (people use it for their role) would replace the page title.
+      # With customTitle set, keep that field as `record_title` and use the
+      # custom field for the page title.
+      if customTitle && data[customTitle]
+        self.data['record_title'] = data['title']
+        self.data['title'] = data[customTitle]
+      end
     end
   end
 

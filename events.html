@@ -27,7 +27,7 @@ extra_js:
             <h4 class="text-xl font-semibold mb-1">{{event.title}}</h4>
           </a>
         {% else %}
-          <a class="" href="{{ event.pretty_url | prepend: path | relative_url }}">
+          <a href="{{ event.pretty_url | prepend: '/events/' | relative_url }}">
             <h4 class="text-xl font-semibold mb-1">{{event.title}}</h4>
           </a>
         {% endif %}
@@ -39,7 +39,7 @@ extra_js:
         {% if event.external_url and event.external_url.size != 0 %}
           <a href="{{ event.external_url }}" class="uppercase">Event details →</a>
         {% else %}
-          <a href="{{ event.pretty_url | prepend: 'events/' | relative_url }}" class="uppercase">Event details →</a>
+          <a href="{{ event.pretty_url | prepend: '/events/' | relative_url }}" class="uppercase">Event details →</a>
         {% endif %}
 
       </div>

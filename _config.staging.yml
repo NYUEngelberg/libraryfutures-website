@@ -3,6 +3,18 @@ exclude:
   - node_modules
   - src
   - tools
+  # Development and deploy files, not part of the website
+  - Dockerfile
+  - docker-compose.yml
+  - jekyll-build.sh
+  - migrations
+  - package.json
+  - package-lock.json
+  - postcss.config.js
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vercel.json
 
 encoding: utf-8
 baseurl:
@@ -73,6 +85,8 @@ page_gen:
     template: 'profile'
     name: 'pretty_url'
     dir: 'people'
+    # Page title is the person's name; their role (the `title` field) is page.record_title
+    customTitle: 'display_name'
   - data: 'data.contentful.lf.genericPage'
     template: 'generic'
     name: 'pretty_url'

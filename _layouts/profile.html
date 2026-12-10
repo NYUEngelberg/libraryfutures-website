@@ -9,10 +9,10 @@ layout: tailwind
       <div class="flex flex-col items-center text-center gap-4">
         <img 
           class="w-64 h-64 rounded-full object-cover"
-          src="{{ page.photo.url }}" alt="{{page.photo.description}}}}"
+          src="{{ page.photo.url }}" alt="{{ page.photo.description | escape }}"
         />
         <h1 class="text-5xl font-semibold" >{{ page.display_name }}</h1>
-        <div class="profile__position">{{ page.title }}</div>
+        {% if page.record_title and page.record_title != "" %}<div class="profile__position">{{ page.record_title }}</div>{% endif %}
 
         {% if page.button_url and page.button_text %}
           <a class="btn btn-outline w-full" href="{{ page.button_url }}">{{ page.button_text }}</a>

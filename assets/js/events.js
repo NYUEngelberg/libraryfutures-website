@@ -4,7 +4,6 @@ window.addEventListener('load', e => {
   today.setHours(0, 0, 0)
   for (const event of events){
     let eventDate = Date.parse(event.dataset.eventStart)
-    console.log(eventDate)
     if (eventDate < today.getTime()){
       event.classList.add('hidden')
     }
@@ -21,7 +20,6 @@ window.addEventListener('load', e => {
   const pastEvents = document.getElementById("past-events").children
   for (const event of pastEvents){
     let eventDate = Date.parse(event.dataset.eventStart)
-    console.log(eventDate)
     if (eventDate > today.getTime()){
       event.classList.add('hidden')
     }
