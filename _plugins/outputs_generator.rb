@@ -81,16 +81,22 @@ module Jekyll
       }
     end
 
-    # Linked people first; otherwise the free-text author line, split on
-    # commas ("Aria Joughin, Jennifer Brandel" -> two names), with Markdown
-    # links reduced to their text. Not split on "and", which appears inside
-    # names like "Intellectual Property and Information Policy (iPIP) Clinic".
+    # Linked People profiles first, then any Named authors (publications,
+    # #84). With neither, the free-text author line. Names are split on commas
+    # ("Aria Joughin, Jennifer Brandel" -> two names), with Markdown links
+    # reduced to their text. Not split on "and", which appears inside names
+    # like "Intellectual Property and Information Policy (iPIP) Clinic".
     def authors(entry)
       names = Array(entry['authors']).map { |a| a.is_a?(Hash) ? a['display_name'] : nil }.compact
-      return names unless names.empty? && !blank?(entry['full_author'])
+      names += name_list(entry['named_authors'])
+      names = name_list(entry['full_author']) if names.empty?
+      names.uniq
+    end
 
-      entry['full_author'].to_s.gsub(/\[([^\]]+)\]\([^)]*\)/, '\1')
-                          .split(/\s*[,;]\s*/).map(&:strip).reject(&:empty?)
+    # "Jane Doe, [John Smith](https://...)" -> ["Jane Doe", "John Smith"]
+    def name_list(text)
+      text.to_s.gsub(/\[([^\]]+)\]\([^)]*\)/, '\1')
+          .split(/\s*[,;\n]\s*/).map(&:strip).reject(&:empty?)
     end
 
     def pressbooks_link(pub)

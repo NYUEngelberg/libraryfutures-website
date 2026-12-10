@@ -28,7 +28,9 @@ top_bar: gray
       {% if page.button_url %}
         <a href="{{ page.button_url }}" class="btn btn-outline w-full">{{ page.button_text }}</a>
       {% endif %}
-      {% if page.authors %}
+      {% comment %} Authors: linked People profiles first, then Named authors (names without a profile, #84) {% endcomment %}
+      {% assign named_authors = page.named_authors | strip | newline_to_br | replace: "<br />", "," | split: "," %}
+      {% if page.authors or named_authors.size > 0 %}
         <h3 class="text-2xl my-2">Authors</h3>
         {% for item in page.authors %}
           {% if item.pretty_url == 'library-futures' %}
@@ -38,6 +40,12 @@ top_bar: gray
           {% endif %}
 
           <a class="uppercase font-semibold link" href="{{ profile_url }}">{{ item.display_name }}</a>
+        {% endfor %}
+        {% for name in named_authors %}
+          {% assign name = name | strip %}
+          {% if name != "" %}
+            <span class="uppercase font-semibold [&_a]:link">{{ name | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span>
+          {% endif %}
         {% endfor %}
       {% endif %}
     </div>
