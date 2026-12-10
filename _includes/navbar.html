@@ -1,5 +1,8 @@
 {% assign page_data = site.data.contentful.index.index | first %}
 {% assign topNav = page_data.top_navigation %}
+{% comment %}The Donate button uses the "Donate" link from Contentful navigation (GiveCampus), so it matches the menus and footer.{% endcomment %}
+{% assign donate_nav = site.data.contentful.nav.navigation | where: "title", "Donate" | first %}
+{% assign donate_url = donate_nav.link | default: "https://www.givecampus.com/campaigns/21763/donations/new?designation=engelbergcenterlibraryfutures&" %}
 
 <nav class="max-lg:collapse border-b border-[#e0e0e0] bg-white shadow-sm w-full rounded-md">
   <input id="navbar-1-toggle" class="peer hidden" type="checkbox" />
@@ -40,7 +43,7 @@
     </div>
     <div class="navbar-end w-auto">
       <div class="ml-auto pl-3">
-        <a class="btn text-sm font-sans text-sm font-bold tracking-wider uppercase !border-2 !border-[#7d1b6e] rounded-full !bg-[#7d1b6e] !text-white py-3 px-6 cursor-pointer hover:bg-[#651659] hover:border-[#651659] transition-all transform hover:scale-105 text-left" href="{{site.baseurl}}/donate" >Donate</a>
+        <a class="btn text-sm font-sans text-sm font-bold tracking-wider uppercase !border-2 !border-[#7d1b6e] rounded-full !bg-[#7d1b6e] !text-white py-3 px-6 cursor-pointer hover:bg-[#651659] hover:border-[#651659] transition-all transform hover:scale-105 text-left" href="{{ donate_url }}">Donate</a>
       </div>
 
       <label for="navbar-1-toggle" class="ml-2 btn btn-ghost lg:hidden">

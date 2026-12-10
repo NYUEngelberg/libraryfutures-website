@@ -2,6 +2,7 @@ exclude:
   - vendor
   - node_modules
   - src
+  - tools
 
 encoding: utf-8
 baseurl:
