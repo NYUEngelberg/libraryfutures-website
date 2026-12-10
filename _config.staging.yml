@@ -66,6 +66,8 @@ page_gen:
     template: 'announcement'
     name: 'pretty_url'
     dir: 'post'
+    # Press mentions ("In the News" with an article link) link out instead of getting a page
+    filter_condition: "!(record['publication_type'] == 'In the News' && record['external_url'].to_s.strip != '')"
   - data: 'data.contentful.lf.people'
     template: 'profile'
     name: 'pretty_url'
