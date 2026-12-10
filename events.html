@@ -7,7 +7,7 @@ extra_js:
 
 {% assign page_data = site.data.contentful.lf.eventsPage | first %}
 
-<main class="">
+<main id="main">
   <div class="py-4 px-6 md:px-24 md:py-22 grid md:grid-cols-2 gap-8 bg-gradient-to-br from-white via-[#faf9fb] to-white">
     <div class="">
       <h1 class="text-6xl font-semibold mb-2">{{page.title}}</h1>
@@ -53,15 +53,16 @@ extra_js:
         {% include components/card-event.html card=card event_type="upcoming" default_image=page_data.default_event_image %} 
       {% endfor %}
     </div>
-
-    <h3 class="text-2xl font-semibold mt-6 mb-2">Past Events</h3>
-    <div id="past-events" class="grid md:grid-cols-4 gap-6">
-      {% assign events_sort_desc = site.data.contentful.lf.event | sort: "event_start" | reverse %}
-      {% for card in events_sort_desc %}
-        {% include components/card-event.html card=card event_type="past" default_image=page_data.default_event_image %}
-      {% endfor %}
-    </div>
   </div>
 
+  {% comment %} Every event, searchable and filterable (_includes/filter-list.html) {% endcomment %}
+  {% include filter-list.html
+     list="event"
+     embedded=true
+     title="All"
+     title_accent="events"
+     intro="Webinars, conferences and gatherings from Library Futures, newest first. Search, or filter by type, year and speaker. Many past webinars link to their recordings."
+     filters="type,year,speaker"
+  %}
 </main>
 

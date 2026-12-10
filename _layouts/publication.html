@@ -48,6 +48,7 @@ top_bar: gray
           {% endif %}
         {% endfor %}
       {% endif %}
+      {% include topic-links.html topics=page.tag list_url="/outputs/" %}
     </div>
   </section>
 </main>

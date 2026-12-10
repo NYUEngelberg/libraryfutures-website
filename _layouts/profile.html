@@ -17,6 +17,7 @@ layout: tailwind
         {% if page.button_url and page.button_text %}
           <a class="btn btn-outline w-full" href="{{ page.button_url }}">{{ page.button_text }}</a>
         {% endif %}
+        {% include person-links.html name=page.display_name %}
         {% if page.email and page.email.size != 0 or page.twitter and page.twitter.size != 0 %}
         <div class="social-buttons-container">
           {% if page.email and page.email.size != 0 %}

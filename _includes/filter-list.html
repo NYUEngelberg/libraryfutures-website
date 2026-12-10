@@ -7,7 +7,9 @@
     title        first line of the heading
     title_accent second line of the heading, in purple (optional)
     intro        sentence above the results
-    filters      comma-separated, in order: format, outlet, year, author
+    filters      comma-separated, in order: format, type, outlet, year, author, speaker
+    embedded     set when the list sits inside another page (Events): it is then
+                 a <section> with an h2 instead of the page's <main> and h1
 
   The data comes from _plugins/outputs_generator.rb; the filtering from
   assets/js/filter-list.js.
@@ -15,14 +17,16 @@
 {% assign data = site.data.output_lists[include.list] %}
 {% assign items = data.items | default: empty %}
 {% assign filters = include.filters | split: "," %}
+{% if include.embedded %}{% assign wrap = "section" %}{% assign htag = "h2" %}{% else %}{% assign wrap = "main" %}{% assign htag = "h1" %}{% endif %}
+{% assign today = site.time | date: "%Y-%m-%d" %}
 
-<main id="main" class="filter-list-page bg-white">
+<{{ wrap }} {% if include.embedded %}id="all-events" aria-label="{{ include.title }} {{ include.title_accent }}"{% else %}id="main"{% endif %} class="filter-list-page bg-white">
   <div class="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
 
     <!-- Sidebar: title and filters. On wide screens it stays in view and scrolls on its own. -->
     <aside aria-label="Search and filters" class="bg-[#f3e8f1] px-6 py-8 md:px-12 md:py-14">
       <div class="md:sticky md:top-6 md:max-h-[calc(100vh-3rem)] md:overflow-y-auto md:overscroll-contain md:-mr-4 md:pr-4">
-        <h1 class="text-5xl md:text-6xl font-semibold leading-none">{{ include.title }}{% if include.title_accent %} <span class="block text-[#7d1b6e]">{{ include.title_accent }}</span>{% endif %}</h1>
+        <{{ htag }} class="text-5xl md:text-6xl font-semibold leading-none">{{ include.title }}{% if include.title_accent %} <span class="block text-[#7d1b6e]">{{ include.title_accent }}</span>{% endif %}</{{ htag }}>
         <span class="block mt-5 mb-8 w-24 md:w-32 h-2 rounded-full bg-gradient-to-r from-[#7d1b6e] to-transparent"></span>
 
         <details id="list-filters" class="group">
@@ -40,16 +44,18 @@
             <div>
               <label for="list-search" class="sr-only">Search</label>
               <input id="list-search" name="q" type="search" autocomplete="off"
-                     placeholder="Search titles, summaries{% if filters contains 'author' %}, authors{% endif %}{% if filters contains 'outlet' %}, outlets{% endif %}"
+                     placeholder="Search titles, summaries{% if filters contains 'author' %}, authors{% endif %}{% if filters contains 'speaker' %}, speakers{% endif %}{% if filters contains 'outlet' %}, outlets{% endif %}"
                      class="w-full bg-transparent border-0 border-b-2 border-[#1a1a1a] px-0 py-2 font-sans font-bold text-lg placeholder:text-[#7a6a77] placeholder:font-normal focus:outline-none focus:border-[#7d1b6e]" />
             </div>
 
             {% for filter in filters %}
               {% case filter %}
                 {% when "format" %}{% assign options = data.formats %}{% assign all_label = "All formats" %}{% assign label = "Format" %}{% assign field = "format" %}
+                {% when "type" %}{% assign options = data.formats %}{% assign all_label = "All types" %}{% assign label = "Type" %}{% assign field = "format" %}
                 {% when "outlet" %}{% assign options = data.outlets %}{% assign all_label = "All outlets" %}{% assign label = "Outlet" %}{% assign field = "outlet" %}
                 {% when "year" %}{% assign options = data.years %}{% assign all_label = "All years" %}{% assign label = "Year" %}{% assign field = "year" %}
                 {% when "author" %}{% assign options = data.authors %}{% assign all_label = "All authors" %}{% assign label = "Author" %}{% assign field = "authors" %}
+                {% when "speaker" %}{% assign options = data.authors %}{% assign all_label = "All speakers" %}{% assign label = "Speaker" %}{% assign field = "authors" %}
                 {% else %}{% continue %}
               {% endcase %}
               {% if options.size > 0 %}
@@ -58,7 +64,7 @@
                 <select id="list-{{ filter }}" name="{{ filter }}" data-field="{{ field }}" class="list-select w-full bg-transparent border-0 border-b-2 border-[#1a1a1a] px-0 py-2 font-sans font-bold text-lg focus:outline-none focus:border-[#7d1b6e] cursor-pointer">
                   <option value="">{{ all_label }}</option>
                   {% for o in options %}
-                    <option value="{{ o.name | slugify }}">{{ o.name | escape }}{% unless filter == "author" %} ({{ o.count }}){% endunless %}</option>
+                    <option value="{{ o.name | slugify }}">{{ o.name | escape }}{% unless filter == "author" or filter == "speaker" %} ({{ o.count }}){% endunless %}</option>
                   {% endfor %}
                 </select>
               </div>
@@ -117,6 +123,7 @@
           {% case item.kind %}
             {% when "Publication" %}{% assign pill_color = "bg-[#57068c]" %}{% assign pill = item.format | default: "Publication" %}
             {% when "Press" %}{% assign pill_color = "bg-[#1a1a1a]" %}{% assign pill = item.outlet | default: "Press" %}
+            {% when "Event" %}{% assign pill_color = "bg-[#a0407f]" %}{% assign pill = item.format | default: "Event" %}
             {% else %}{% assign pill_color = "bg-[#7d1b6e]" %}{% assign pill = "Blog post" %}
           {% endcase %}
           <li class="list-item pt-8 md:pt-10 after:content-[''] after:block after:mt-8 md:after:mt-10 after:h-1 after:w-2/3 after:rounded-full after:bg-gradient-to-r after:from-[#7d1b6e] after:to-transparent"
@@ -129,13 +136,14 @@
               data-search="{{ item.title | append: ' ' | append: item.description | append: ' ' | append: authors_text | append: ' ' | append: item.outlet | downcase | escape }}">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
               <span class="rounded-full {{ pill_color }} text-white px-3 py-1 font-sans text-xs font-bold uppercase tracking-wider">{{ pill | escape }}</span>
+              {% if item.kind == "Event" and item.date >= today %}<span class="rounded-full border-2 border-[#7d1b6e] text-[#7d1b6e] px-3 py-0.5 font-sans text-xs font-bold uppercase tracking-wider">Upcoming</span>{% endif %}
             </div>
             <h3 class="font-sans text-xl md:text-2xl leading-snug mb-2">
               <a href="{% if item.external %}{{ item.url | escape }}{% else %}{{ item.url | relative_url }}{% endif %}"
                  class="border-b-2 border-[#c9a8c4] hover:border-[#7d1b6e] hover:text-[#7d1b6e] transition-colors"
                  {% if item.external %}target="_blank" rel="noopener"{% endif %}>{{ item.title | escape }}{% if item.external %}<span class="sr-only"> (opens in a new tab)</span>&nbsp;<span aria-hidden="true" class="text-[#7d1b6e]">&#8599;</span>{% endif %}</a>
             </h3>
-            {% if item.authors.size > 0 %}<p class="font-sans font-bold text-[#1a1a1a] mb-1">{{ authors_text | escape }}</p>{% endif %}
+            {% if item.authors.size > 0 %}<p class="font-sans font-bold text-[#1a1a1a] mb-1">{% if item.kind == "Event" %}<span class="sr-only">Speakers: </span>{% endif %}{{ authors_text | escape }}</p>{% endif %}
             {% if item.date != "" %}
               <time datetime="{{ item.date }}" class="block font-sans text-sm font-bold uppercase tracking-wider text-[#5c4a58] mb-4">{{ item.date | date: "%B %-d, %Y" }}</time>
             {% endif %}
@@ -155,6 +163,6 @@
            class="flex flex-wrap items-center justify-center gap-1 pt-10 [&_button]:text-[#1a1a1a] [&_button:not(:disabled):hover]:bg-[#f3e8f1] [&_button[aria-current]]:bg-[#7d1b6e] [&_button[aria-current]]:text-white"></nav>
     </section>
   </div>
-</main>
+</{{ wrap }}>
 
 <script src="{{ '/assets/js/filter-list.js' | relative_url }}"></script>

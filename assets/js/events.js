@@ -11,18 +11,10 @@ window.addEventListener('load', e => {
   // check if all events are hidden and display no results element
   const upcomingEvents = document.querySelectorAll('#upcoming-events > :not(.hidden)')
   if (upcomingEvents.length == 0){
-    let p = document.createElement('p')
-    p.innerText ="No Upcoming Events"
-    p.classList.add('my-14')
+    const p = document.createElement('p')
+    p.classList.add('my-8', 'md:col-span-4')
+    p.innerHTML = 'No upcoming events right now. <a class="link font-bold" href="#all-events">Browse all past events</a>, many with recordings.'
     document.getElementById("upcoming-events").appendChild(p)
-  }
-
-  const pastEvents = document.getElementById("past-events").children
-  for (const event of pastEvents){
-    let eventDate = Date.parse(event.dataset.eventStart)
-    if (eventDate > today.getTime()){
-      event.classList.add('hidden')
-    }
   }
 
 })

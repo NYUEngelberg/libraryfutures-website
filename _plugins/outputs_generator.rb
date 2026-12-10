@@ -3,6 +3,7 @@
 #   site.data['output_lists']['blog-post']   -> /blog/
 #   site.data['output_lists']['publication'] -> /outputs/
 #   site.data['output_lists']['press']       -> /press/
+#   site.data['output_lists']['event']       -> /events/ (type, year, speaker)
 #
 # Each list has `items` (newest first) and the options for its filters, with
 # how many items each would show: topics, years, authors, outlets, formats.
@@ -56,6 +57,23 @@ module Jekyll
         )
       end
 
+      # Events: type in `format`, Named speakers in `authors`
+      (lf['event'] || []).each do |event|
+        next if blank?(event['title'])
+        external = !blank?(event['external_url'])
+        next if blank?(event['pretty_url']) && !external
+        items << item(
+          kind: 'Event',
+          entry: event,
+          url: external ? event['external_url'] : "/events/#{event['pretty_url']}/",
+          external: external,
+          outlet: nil,
+          format: event['event_type'],
+          names: name_list(event['named_speakers']),
+          date: event['event_start']
+        )
+      end
+
       items.sort_by! { |i| i['date'].to_s }.reverse!
       site.data['outputs'] = items
       site.data['output_lists'] = items.group_by { |i| Utils.slugify(i['kind']) }
@@ -64,8 +82,8 @@ module Jekyll
 
     private
 
-    def item(kind:, entry:, url:, external:, outlet:, format:)
-      names = authors(entry)
+    def item(kind:, entry:, url:, external:, outlet:, format:, names: nil, date: nil)
+      names ||= authors(entry)
       topics = Array(entry['tag']).compact
       {
         # space-separated slugs for the page's filter script
@@ -73,7 +91,7 @@ module Jekyll
         'author_slugs' => names.map { |a| Utils.slugify(a) }.join(' '),
         'kind' => kind,
         'title' => entry['title'].to_s.strip,
-        'date' => entry['publication_date'].to_s[0, 10],
+        'date' => (date || entry['publication_date']).to_s[0, 10],
         'description' => entry['short_description'].to_s.strip,
         'url' => url,
         'external' => external,

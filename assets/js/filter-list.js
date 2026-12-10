@@ -50,7 +50,7 @@
     if (sort.value === 'oldest') params.set('sort', 'oldest');
     if (page > 1) params.set('page', page);
     const query = params.toString();
-    window.history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : ''));
+    window.history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
   }
 
   function apply() {
