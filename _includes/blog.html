@@ -1,5 +1,5 @@
 {% assign page_data = site.data.contentful.lf.genericPage | where: "pretty_url", "blog" | first %}
-{% assign news = site.data.contentful.lf.news | sort: "publication_date" | reverse %}
+{% assign news = site.data.contentful.lf.news | where_exp: "n", "n.publication_type != 'In the News'" | sort: "publication_date" | reverse %}
 
 {% assign all_authors = "" | split: "" %} 
 {% assign all_publications = "" | split: "" %} 

@@ -128,7 +128,7 @@ title: Library Futures
     </div>
   </div>
 
-  {% assign updates = site.data.contentful.lf.news %}
+  {% assign updates = site.data.contentful.lf.news | where_exp: "n", "n.publication_type != 'In the News'" %}
   <!-- TODO if we add other content models we need to figure out sorting -->
   {% assign updates_sorted = updates | sort: "publication_date" | reverse %}
   {% assign card = updates_sorted | first %}
