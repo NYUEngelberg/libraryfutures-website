@@ -12,9 +12,8 @@
 # Each item has: kind, title, date, description, url, external, outlet,
 # format, authors (display names) and topics (the Contentful `tag` field).
 #
-# - Publications link out to Pressbooks when the entry's button URL, or a link
-#   in its introduction or body, points to pubs.libraryfutures.net. Otherwise
-#   they link to their page on this site.
+# - Publications always link to their page on this site (/publications/<slug>/),
+#   which has the downloads and the link to the Pressbooks edition.
 # - Blog posts whose publication type is "In the News" are press mentions and
 #   link to the article (external_url) when one is set.
 
@@ -23,7 +22,6 @@ module Jekyll
     safe true
     priority :low
 
-    PRESSBOOKS = %r{https?://pubs\.libraryfutures\.net/(?:[^\s"'<>)\]]*[^\s"'<>)\].,;:!?])?}
 
     def generate(site)
       lf = site.data.dig('contentful', 'lf') || {}
@@ -46,12 +44,11 @@ module Jekyll
 
       (lf['product'] || []).each do |pub|
         next if blank?(pub['pretty_url']) || blank?(pub['title'])
-        link = pressbooks_link(pub)
         items << item(
           kind: 'Publication',
           entry: pub,
-          url: link || "/publications/#{pub['pretty_url']}/",
-          external: !link.nil?,
+          url: "/publications/#{pub['pretty_url']}/",
+          external: false,
           outlet: nil,
           format: pub['type']
         )
@@ -128,15 +125,6 @@ module Jekyll
                 plain.split(/\s*[,;]\s*/)
               end
       names.map { |n| n.to_s.strip.sub(/\Aand\s+/i, '').strip }.reject(&:empty?)
-    end
-
-    def pressbooks_link(pub)
-      return pub['button_url'] if pub['button_url'].to_s.match?(PRESSBOOKS)
-      [pub['introduction'], pub['body']].each do |text|
-        match = text.to_s.match(PRESSBOOKS) || text.to_json.match(PRESSBOOKS)
-        return match[0] if match
-      end
-      nil
     end
 
     # The items plus each filter's options, with how many items each would show
