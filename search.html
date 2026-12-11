@@ -1,0 +1,52 @@
+---
+layout: tailwind
+title: Search
+description: Search everything on the Library Futures site, including blog posts, publications, press, events, people and pages.
+permalink: /search/
+sitemap: false
+extra_js:
+- /assets/js/search.js
+---
+
+<main id="main" class="search-page bg-white">
+  <section class="bg-[#f3e8f1] px-6 py-10 md:px-12 md:py-14">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-5xl md:text-6xl font-semibold leading-none">Search</h1>
+      <span class="block mt-5 mb-8 w-24 md:w-32 h-2 rounded-full bg-gradient-to-r from-[#7d1b6e] to-transparent"></span>
+
+      <form id="search-form" role="search" aria-label="Search the site" action="{{ site.baseurl }}/search/" method="get" class="flex flex-col gap-6">
+        <div class="flex items-end gap-3">
+          <label for="search-q" class="sr-only">Search the site</label>
+          <input id="search-q" name="q" type="search" autocomplete="off" autofocus
+                 placeholder="Search posts, publications, press, events, people…"
+                 class="flex-1 min-w-0 bg-transparent border-0 border-b-2 border-[#1a1a1a] px-0 py-2 font-sans font-bold text-xl md:text-2xl placeholder:text-[#7a6a77] placeholder:font-normal focus:outline-none focus:border-[#7d1b6e]" />
+          <button type="submit" class="shrink-0 rounded-full bg-[#7d1b6e] hover:bg-[#651659] text-white font-sans font-bold uppercase tracking-wider text-sm px-6 py-3 cursor-pointer">Search</button>
+        </div>
+        <fieldset id="search-types" class="flex flex-wrap gap-2" hidden>
+          <legend class="sr-only">Show only</legend>
+        </fieldset>
+      </form>
+    </div>
+  </section>
+
+  <section class="px-6 py-10 md:px-12" aria-label="Search results">
+    <div class="max-w-4xl mx-auto">
+      <p id="search-status" class="font-serif italic text-lg text-[#4a4a4a]" aria-live="polite">Type a word or phrase to search the whole site.</p>
+      <span class="block mt-4 mb-2 h-1 w-full rounded-full bg-gradient-to-r from-[#7d1b6e] to-transparent"></span>
+      <ol id="search-results" class="flex flex-col"></ol>
+      <p class="mt-10 font-sans text-sm text-[#4a4a4a]">Looking for something specific? The <a class="text-[#7d1b6e] font-bold underline underline-offset-4" href="{{ site.baseurl }}/blog/">Blog</a>, <a class="text-[#7d1b6e] font-bold underline underline-offset-4" href="{{ site.baseurl }}/publications/">Publications</a> and <a class="text-[#7d1b6e] font-bold underline underline-offset-4" href="{{ site.baseurl }}/press/">Press and News</a> pages let you filter by topic, year and more.</p>
+    </div>
+  </section>
+
+  <template id="search-result">
+    <li class="py-6 relative after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-gradient-to-r after:from-[#c9a8c4] after:to-transparent">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <span data-r="type" class="rounded-full px-3 py-1 font-sans text-xs font-bold uppercase tracking-wider text-white"></span>
+        <span data-r="meta" class="font-sans text-xs font-bold uppercase tracking-wider text-[#4a4a4a]"></span>
+      </div>
+      <a data-r="link" class="text-xl md:text-2xl font-semibold text-[#1a1a1a] underline decoration-[#c9a8c4] underline-offset-4 hover:text-[#7d1b6e] hover:decoration-[#7d1b6e]"></a>
+      <p data-r="snippet" class="mt-2 font-serif text-[#333] leading-relaxed [&_mark]:bg-[#f3e8f1] [&_mark]:text-[#651659] [&_mark]:font-semibold [&_mark]:px-0.5"></p>
+    </li>
+  </template>
+  <span hidden class="bg-[#7d1b6e] bg-[#57068c] bg-[#1a1a1a] bg-[#651659] bg-[#4a4a4a] bg-[#a0407f] border-[#7d1b6e] text-[#7d1b6e]"></span>
+</main>

@@ -4,6 +4,14 @@
   <div class="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-8 md:gap-12 mb-2">
     <div><img src="{{site.baseurl}}/assets/img/lf-vertical-lockup-color.svg" alt="Library Futures" class="h-18 w-auto mb-4">
       <p class="font-serif text-[#555] leading-relaxed">{{page_data.footer_text}}</p>
+      <form role="search" aria-label="Site search" action="{{site.baseurl}}/search/" method="get" class="mt-6 max-w-sm">
+        <label for="footer-search" class="block font-sans font-black tracking-widest uppercase text-[#7d1b6e] mb-3">Search</label>
+        <div class="flex items-center gap-2 rounded-full border-2 border-[#c9a8c4] bg-white px-4 py-2 focus-within:border-[#7d1b6e]">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-[#7d1b6e]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="footer-search" type="search" name="q" placeholder="Search the site" class="grow min-w-0 bg-transparent font-sans text-[15px] focus:outline-none">
+          <button type="submit" class="shrink-0 font-sans text-xs font-bold uppercase tracking-wider text-[#7d1b6e] hover:text-[#57068c] cursor-pointer">Go</button>
+        </div>
+      </form>
     </div>
     {% assign nav_cols = page_data.footer_nav | size %}
     <div class="grid grid-cols-1 sm:grid-cols-{{nav_cols}} gap-6 md:gap-8">

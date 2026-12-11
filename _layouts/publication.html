@@ -6,16 +6,16 @@ top_bar: gray
 <main id="main" class="product-page">
   <section class="grid md:grid-cols-[2fr_1fr] md:px-24 md:py-22 gap-8 lg:gap-16 px-6 py-4">
     <div>
-      <h1 class="font-sans font-black capitalize text-4xl text-[#1a1a1a] mb-3" >{{ page.title }}</h1>
+      <h1 class="font-sans font-black text-4xl text-[#1a1a1a] mb-3" >{{ page.title }}</h1>
       {% if page.subtitle %}
-        <div class="font-sans capitalize text-xl text-[#1a1a1a] mb-3">{{ page.subtitle }}</div>
+        <div class="font-sans text-xl text-[#1a1a1a] mb-3">{{ page.subtitle }}</div>
       {% endif %}
       <div class="product__authors">{{ page.full_author | markdownify }}</div>
       <div class="prose !max-w-none">
         {{ page.introduction | markdownify }}
       </div>
     </div>
-    <img src="{{ page.cover_image.url }}" /> 
+    <img src="{{ page.cover_image.url }}" alt="{{ page.cover_image.description | escape }}" />
   </section>
 
   <section class="grid lg:grid-cols-[2fr_1fr] lg:px-24 lg:py-8 lg:gap-16 px-6 py-6">
@@ -28,7 +28,9 @@ top_bar: gray
       {% if page.button_url %}
         <a href="{{ page.button_url }}" class="btn btn-outline w-full">{{ page.button_text }}</a>
       {% endif %}
-      {% if page.authors %}
+      {% comment %} Authors: linked People profiles first, then Named authors (names without a profile, #84) {% endcomment %}
+      {% assign named_authors = page.named_authors | strip | newline_to_br | replace: "<br />", "," | split: "," %}
+      {% if page.authors or named_authors.size > 0 %}
         <h3 class="text-2xl my-2">Authors</h3>
         {% for item in page.authors %}
           {% if item.pretty_url == 'library-futures' %}
@@ -39,7 +41,14 @@ top_bar: gray
 
           <a class="uppercase font-semibold link" href="{{ profile_url }}">{{ item.display_name }}</a>
         {% endfor %}
+        {% for name in named_authors %}
+          {% assign name = name | strip %}
+          {% if name != "" %}
+            <span class="uppercase font-semibold [&_a]:link">{{ name | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span>
+          {% endif %}
+        {% endfor %}
       {% endif %}
+      {% include topic-links.html topics=page.tag list_url="/publications/" heading="h3" %}
     </div>
   </section>
 </main>

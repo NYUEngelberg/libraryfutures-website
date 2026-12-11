@@ -1,30 +1,20 @@
-window.addEventListener('load', e => {
-  const events = document.getElementById("upcoming-events").children
-  let today = new Date()
-  today.setHours(0, 0, 0)
-  for (const event of events){
-    let eventDate = Date.parse(event.dataset.eventStart)
-    console.log(eventDate)
-    if (eventDate < today.getTime()){
-      event.classList.add('hidden')
-    }
-  }
-  // check if all events are hidden and display no results element
-  const upcomingEvents = document.querySelectorAll('#upcoming-events > :not(.hidden)')
-  if (upcomingEvents.length == 0){
-    let p = document.createElement('p')
-    p.innerText ="No Upcoming Events"
-    p.classList.add('my-14')
-    document.getElementById("upcoming-events").appendChild(p)
-  }
+// Events page: show the next three events that haven't happened yet.
+// Cards start hidden; dates are compared as YYYY-MM-DD text in the visitor's own time zone,
+// so an event still counts as upcoming on its own day.
+window.addEventListener('DOMContentLoaded', () => {
+  const box = document.getElementById('upcoming-events');
+  if (!box) return;
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  const next = Array.from(box.children)
+    .filter((card) => card.dataset.eventStart && card.dataset.eventStart >= today)
+    .slice(0, 3);
+  next.forEach((card) => card.classList.remove('hidden'));
 
-  const pastEvents = document.getElementById("past-events").children
-  for (const event of pastEvents){
-    let eventDate = Date.parse(event.dataset.eventStart)
-    console.log(eventDate)
-    if (eventDate > today.getTime()){
-      event.classList.add('hidden')
-    }
+  if (next.length === 0) {
+    const p = document.createElement('p');
+    p.classList.add('my-8', 'md:col-span-4');
+    p.innerHTML = 'No upcoming events right now. <a class="link font-bold" href="#all-events">Browse all past events</a>, many with recordings.';
+    box.appendChild(p);
   }
-
-})
+});
