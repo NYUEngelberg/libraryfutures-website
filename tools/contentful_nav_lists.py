@@ -83,6 +83,11 @@ insert_at = next((i + 1 for i, cid in enumerate(child_ids) if val(by_id.get(cid,
 for title, link in NEW_ITEMS:
     item = next((e for e in entries if val(e, 'title') == title and val(e, 'link') == link), None)
     if item and item['sys']['id'] in child_ids:
+        # Already in the menu (e.g. saved earlier with --draft): only publish the item if it isn't yet
+        if not item['sys'].get('publishedVersion'):
+            changes.append(f'publish menu item "{title}"')
+            if APPLY and not DRAFT:
+                call('PUT', f"/entries/{item['sys']['id']}/published", None, item['sys']['version'])
         insert_at = child_ids.index(item['sys']['id']) + 1
         continue
     if not item:
@@ -106,5 +111,11 @@ if APPLY and any(c.startswith('add') for c in changes):
     updated = call('PUT', f"/entries/{parent['sys']['id']}", {'fields': fields}, parent['sys']['version'])
     if not DRAFT:
         call('PUT', f"/entries/{parent['sys']['id']}/published", None, updated['sys']['version'])
+elif parent['sys'].get('publishedVersion') and parent['sys']['version'] > parent['sys']['publishedVersion'] + 1:
+    # The menu change was saved earlier with --draft (has_other_edits() above confirmed it holds only our
+    # items): publish it now
+    changes.append(f'publish the saved change to {PARENT}')
+    if APPLY and not DRAFT:
+        call('PUT', f"/entries/{parent['sys']['id']}/published", None, parent['sys']['version'])
 
 print(f"{ENV}{' (unpublished)' if DRAFT else ''}: {'done' if APPLY else 'would'}: {'; '.join(changes) if changes else 'nothing to change'}")
