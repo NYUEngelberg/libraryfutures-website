@@ -4,6 +4,32 @@
     "installCommand": "bundle install && npm ci",
     "redirects": [
         {
+            "source": "/outputs/",
+            "has": [
+                {
+                    "type": "query",
+                    "key": "type",
+                    "value": "press"
+                }
+            ],
+            "destination": "/press/"
+        },
+        {
+            "source": "/outputs/",
+            "has": [
+                {
+                    "type": "query",
+                    "key": "type",
+                    "value": "blog-post"
+                }
+            ],
+            "destination": "/blog/"
+        },
+        {
+            "source": "/outputs/",
+            "destination": "/publications/"
+        },
+        {
             "source": "/outputs/:path*",
             "has": [
                 {
